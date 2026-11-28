@@ -129,6 +129,17 @@ body.touch .pv .pvspd{bottom:96px}
 #touch2 button.down{background:rgba(255,255,255,.38)}
 #touch2 .l{left:10px;font-size:22px} #touch2 .r{left:84px;font-size:22px}
 #touch2 .b{right:84px;background:rgba(255,75,62,.2);border-color:rgba(255,75,62,.55)} #touch2 .g{right:10px;height:90px;background:rgba(91,227,125,.22);border-color:rgba(91,227,125,.6)}
+/* slide-to-steer zones */
+.sz{position:fixed;left:0;top:28%;bottom:0;width:56%;touch-action:none;pointer-events:auto;display:none}
+#touch .sz{position:fixed}
+#touch2 .sz{position:absolute;top:28%;width:58%}
+body.slide .sz{display:block}
+body.slide #tLeft,body.slide #tRight,body.slide #touch2 .l,body.slide #touch2 .r{display:none}
+.sz .szbar{position:absolute;left:10%;right:22%;bottom:calc(46px + var(--sb));height:8px;border-radius:5px;background:rgba(255,255,255,.18)}
+.sz .szbar i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.6);transition:background .15s}
+.sz.on .szbar i{background:rgba(255,201,60,.6);border-color:#fff}
+.sz span{position:absolute;left:0;right:12%;bottom:calc(14px + var(--sb));text-align:center;font-family:Barlow,sans-serif;font-weight:800;font-size:12px;color:rgba(255,255,255,.6)}
+.sz.on span{opacity:0}
 /* pile-up HUD */
 #hud:not(.crash) #chud{display:none}
 #hud.crash #tl,#hud.crash #tr{display:none}
@@ -213,6 +224,7 @@ body.touch .pv .pvspd{bottom:96px}
       <label>Players<div class="seg" data-opt="players"><button data-v="1">1</button><button data-v="2">2 · split screen</button></div></label>
       <label>Laps<div class="seg" data-opt="laps"><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div></label>
       <label>Rivals<div class="seg" data-opt="rivals"><button data-v="0">None</button><button data-v="3">3</button><button data-v="5">5</button></div></label>
+      <label id="steerOpt">Steering<div class="seg" data-opt="slide"><button data-v="0">◀ ▶ buttons</button><button data-v="1">Slide finger</button></div></label>
       <label>Level<div class="seg" data-opt="diff"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div></label>
     </div>
     <button id="go" class="go">RACE!</button>
@@ -238,10 +250,12 @@ body.touch .pv .pvspd{bottom:96px}
   <div class="pv" id="pv1"><div class="pvpos"></div><div class="pvlap"></div><div class="pvtag">P2</div><div class="pvmsg"></div><div class="pvspd"><b>0</b><small>km/h</small></div></div>
 </div>
 <div id="touch2" hidden>
-  <div class="tc" id="tc0"><button class="l" data-p="0" data-k="left">◀</button><button class="r" data-p="0" data-k="right">▶</button><button class="b" data-p="0" data-k="brake">BRK</button><button class="g" data-p="0" data-k="gas">GAS</button></div>
-  <div class="tc" id="tc1"><button class="l" data-p="1" data-k="left">◀</button><button class="r" data-p="1" data-k="right">▶</button><button class="b" data-p="1" data-k="brake">BRK</button><button class="g" data-p="1" data-k="gas">GAS</button></div>
+  <div class="tc" id="tc0"><div class="sz" data-p="0"><div class="szbar"><i></i></div><span>slide to steer</span></div><button class="l" data-p="0" data-k="left">◀</button><button class="r" data-p="0" data-k="right">▶</button><button class="b" data-p="0" data-k="brake">BRK</button><button class="g" data-p="0" data-k="gas">GAS</button></div>
+  <div class="tc" id="tc1"><div class="sz" data-p="1"><div class="szbar"><i></i></div><span>slide to steer</span></div><button class="l" data-p="1" data-k="left">◀</button><button class="r" data-p="1" data-k="right">▶</button><button class="b" data-p="1" data-k="brake">BRK</button><button class="g" data-p="1" data-k="gas">GAS</button></div>
+</div>
 
 <div id="touch" hidden>
+  <div class="sz" id="sz0" data-p="0"><div class="szbar"><i></i></div><span>slide to steer</span></div>
   <button id="tLeft" data-k="left">◀</button>
   <button id="tRight" data-k="right">▶</button>
   <button id="tHand" data-k="hand">DRIFT</button>
@@ -344,7 +358,7 @@ const MODEL_FILES = [
 
 /* ---------------- save data ---------------- */
 const SAVE_KEY = 'turbo-cross-v1';
-let save = { mode: 'track', track: { track: 'harbour', offroad: 'dust', crash: 'downtown' }, car: { track: 'race', offroad: 'suv', crash: 'sedanSports' }, paint: '#e8343c', laps: 3, rivals: 5, diff: 1, cam: 0, muted: false, best: {}, players: 1, car2: { track: 'raceFuture', offroad: 'truck' }, paint2: '#2f7de1' };
+let save = { mode: 'track', track: { track: 'harbour', offroad: 'dust', crash: 'downtown' }, car: { track: 'race', offroad: 'suv', crash: 'sedanSports' }, paint: '#e8343c', laps: 3, rivals: 5, diff: 1, cam: 0, muted: false, best: {}, slide: 0, players: 1, car2: { track: 'raceFuture', offroad: 'truck' }, paint2: '#2f7de1' };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s === 'object') save = Object.assign(save, s); } catch (e) {}
 if (!save.car2 || typeof save.car2 !== 'object') save.car2 = { track: 'raceFuture', offroad: 'truck' };
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
@@ -352,6 +366,7 @@ const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save
 /* ---------------- renderer ---------------- */
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 if (isTouch) document.body.classList.add('touch');
+if (save.slide === 1) document.body.classList.add('slide');
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isTouch ? 1.5 : 2));
@@ -362,11 +377,11 @@ const camera = new THREE.PerspectiveCamera(62, 1, 0.3, 1500), camera2 = new THRE
 const hemi = new THREE.HemisphereLight(0xffffff, 0x667755, 1.45);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff3df, 2.3);
-const SUN_DIR = new THREE.Vector3(0.45, 0.8, 0.35).normalize();
+const SUN_DIR = new THREE.Vector3(0.3, 0.9, 0.25).normalize();
 sun.castShadow = true;
 sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
-Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 300 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 300 });
+sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
 
 function resize() {
@@ -965,13 +980,16 @@ function makeCarMesh(spec, paint, deform) {
   model.scale.setScalar(CAR_SCALE);
   model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model);
-  model.position.y = -box.min.y;
+  model.position.y = -box.min.y - 0.035; // tyres squash into the road a touch
   model.position.z = -(box.min.z + box.max.z) / 2;
   const body = new THREE.Group(); body.add(model);
   const root = new THREE.Group(); root.rotation.order = 'YXZ'; root.add(body);
   return { root, body, wheels, length: box.max.z - box.min.z, width: box.max.x - box.min.x, height: box.max.y - box.min.y, wheelR: 0.3 * CAR_SCALE, paintMat, dmeshes };
 }
 
+/* soft contact shadow under every car, so they sit on the road */
+const blobTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 6, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,0.9)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); return t; })();
+const blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 class Car {
   constructor(spec, paint, name, isPlayer, deform = false) {
     this.spec = spec; this.paint = paint; this.name = name; this.isPlayer = isPlayer;
@@ -980,27 +998,31 @@ class Car {
     this.rad = clamp(m.width / 2, 0.9, 1.35);
     this.co = Math.max(0.3, this.half - this.rad * 0.7);
     scene.add(this.root);
+    this.blob = new THREE.Group(); this.blob.rotation.order = 'YXZ';
+    this.blobMesh = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0.6, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }));
+    this.blobMesh.scale.set(m.width * 1.25, 1, m.length * 1.12); this.blobMesh.renderOrder = 1;
+    this.blob.add(this.blobMesh); scene.add(this.blob);
     this.mass = spec.mass;
     this.reset();
   }
   reset() {
     Object.assign(this, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, yawRate: 0, grounded: true, pitch: 0, roll: 0, steer: 0, spin: 0,
       idx: 0, lat: 0, lap: 0, half: this.half, halfway: true, finished: false, finishTime: 0, bestLap: null, lapStart: 0, lastLap: null, laps: [],
-      wrecked: false, dmg: 0, cy: 0, surf: SURF.asphalt, vf: 0, vr: 0, slip: 0, airT: 0, bob: 0, bobV: 0, power: 1, stuckT: 0, revT: 0, lane: 0, laneT: 0, wrongT: 0, impact: 0, landed: 0, rpm: 0, lastProg: 0, progT: 0 });
+      wrecked: false, dmg: 0, wallT: 0, wallNx: 0, wallNz: 0, cy: 0, surf: SURF.asphalt, vf: 0, vr: 0, slip: 0, airT: 0, bob: 0, bobV: 0, power: 1, stuckT: 0, revT: 0, lane: 0, laneT: 0, wrongT: 0, impact: 0, landed: 0, rpm: 0, lastProg: 0, progT: 0 });
     this.input = { throttle: 0, brake: 0, steer: 0, hand: 0 };
   }
-  dispose() { scene.remove(this.root); for (const m of this.dmeshes || []) m.geometry.dispose(); if (this.paintMat) this.paintMat.dispose(); }
+  dispose() { scene.remove(this.root); scene.remove(this.blob); this.blobMesh.material.dispose(); for (const m of this.dmeshes || []) m.geometry.dispose(); if (this.paintMat) this.paintMat.dispose(); }
   placeAt(x, z, yaw, v = 0) {
     this.x = x; this.z = z; this.y = world.heightAt(x, z); this.yaw = yaw; this.yawRate = 0; this.grounded = true; this.pitch = this.roll = 0;
     this.vx = -Math.sin(yaw) * v; this.vz = -Math.cos(yaw) * v; this.vy = 0;
-    this.sync(0);
+    this.syncAll(0);
   }
   place(i, lat) {
     const w = world, j = w.W(i), p = w.P[j], r = w.R[j], t = w.T[j];
     this.x = p.x + r.x * lat; this.z = p.z + r.z * lat; this.y = w.heightAt(this.x, this.z);
     this.yaw = Math.atan2(-t.x, -t.z); this.vx = this.vz = this.vy = 0; this.yawRate = 0; this.idx = j; this.lat = lat; this.grounded = true;
     this.pitch = this.roll = 0;
-    this.sync(0);
+    this.syncAll(0);
   }
   get speed() { return Math.hypot(this.vx, this.vz); }
   get progress() { return (this.lap - 1) * world.L + this.idx * world.ds; }
@@ -1048,6 +1070,17 @@ class Car {
       const cap = (latCap * (inp.hand ? 2.6 : 0.95)) / Math.max(4, Math.hypot(vf, vr));
       tyr = clamp(tyr, -cap, cap);
       if (inp.hand) tyr *= 1.35;
+      // against a barrier: steering works even when slow, and the nose is turned away from the wall
+      if (this.wallT > 0) {
+        this.wallT -= dt;
+        tyr += -inp.steer * 1.6 * (1 - Math.min(1, v / 22));
+        const d = fX * this.wallNx + fZ * this.wallNz;
+        if (d < -0.1 && (inp.throttle || v > 3)) {
+          const tx = fX - this.wallNx * d + this.wallNx * 0.35, tz = fZ - this.wallNz * d + this.wallNz * 0.35;
+          tyr += clamp(wrapA(Math.atan2(-tx, -tz) - this.yaw) * 5, -2.2, 2.2);
+        }
+        if (inp.throttle && vf < 4) { vf += (this.wallNx * fX + this.wallNz * fZ) * 2.5 * dt; vr += (this.wallNx * rX + this.wallNz * rZ) * 2.5 * dt; }
+      }
       this.yawRate = lerp(this.yawRate, tyr, 1 - Math.exp(-11 * dt));
 
       this.vx = fX * vf + rX * vr; this.vz = fZ * vf + rZ * vr;
@@ -1208,11 +1241,15 @@ class Car {
       this.x -= r.x * sgn * ex; this.z -= r.z * sgn * ex; this.lat = sgn * lim;
       const vn = this.vx * r.x + this.vz * r.z;
       if (vn * sgn > 0) {
-        this.vx -= r.x * vn * 1.35; this.vz -= r.z * vn * 1.35;
-        this.vx *= 0.985; this.vz *= 0.985;
-        this.yawRate *= 0.6;
+        const sp = Math.max(1, this.speed), square = Math.min(1, Math.abs(vn) / sp);
+        this.vx -= r.x * vn * 1.3; this.vz -= r.z * vn * 1.3;
+        // a fresh hit costs speed (more for head-on hits); scraping along the wall drags a little
+        const k = this.wallT > 0 ? 0.994 : 1 - clamp(0.1 + square * 0.55, 0, 0.65);
+        this.vx *= k; this.vz *= k;
+        this.yawRate *= 0.5;
         this.impact = Math.max(this.impact, Math.min(1, Math.abs(vn) / 14));
       }
+      this.wallT = 0.35; this.wallNx = -r.x * sgn; this.wallNz = -r.z * sgn;
     }
     // rocks, trees, logs
     for (const c of w.colliders(this.x, this.z)) {
@@ -1231,6 +1268,13 @@ class Car {
   }
 
   /* place the 3D model from the physics state */
+  syncAll(dt) { this.sync(dt); this.syncBlob(); }
+  syncBlob() {
+    const w = world, h = w.heightAt(this.x, this.z), bottom = (this.wrecked ? this.cy - this.height * 0.5 : this.y) - h;
+    this.blob.position.set(this.x, h + 0.08, this.z);
+    this.blob.rotation.set(this.grounded && !this.wrecked ? this.pitch : 0, this.yaw, this.grounded && !this.wrecked ? this.roll : 0);
+    this.blobMesh.material.opacity = 0.62 * clamp(1 - bottom / 3.5, 0, 1);
+  }
   sync(dt) {
     const w = world;
     if (this.wrecked) {
@@ -1359,6 +1403,17 @@ function respawn(car) {
 const keys = {};
 const touchState = { left: 0, right: 0, gas: 0, brake: 0, hand: 0, blast: 0 };
 const touchStates = [touchState, { left: 0, right: 0, gas: 0, brake: 0, hand: 0 }];
+/* slide-to-steer: put a finger down anywhere in the zone and slide it left or right */
+for (const z of document.querySelectorAll('.sz')) {
+  const T = touchStates[+z.dataset.p], knob = z.querySelector('i');
+  let id = null, x0 = 0;
+  const range = () => clamp(z.clientWidth * 0.22, 50, 110);
+  z.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; x0 = e.clientX; T.slideOn = true; T.slide = 0; z.classList.add('on'); try { z.setPointerCapture(id); } catch (_) {} Snd.init(); });
+  z.addEventListener('pointermove', e => { if (e.pointerId !== id) return; e.preventDefault(); let d = (e.clientX - x0) / range(); if (Math.abs(d) > 1) { x0 = e.clientX - Math.sign(d) * range(); d = Math.sign(d); } T.slide = clamp(d, -1, 1); knob.style.left = (50 + T.slide * 45) + '%'; });
+  const up = e => { if (e.pointerId !== id) return; id = null; T.slideOn = false; T.slide = 0; z.classList.remove('on'); knob.style.left = '50%'; };
+  z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
+  z.addEventListener('contextmenu', e => e.preventDefault());
+}
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash'].includes(e.code)) e.preventDefault();
@@ -1393,6 +1448,7 @@ function readInput(dt, car, pid = 0) {
   const H = two ? (pid ? (keys.ShiftRight || keys.Slash || keys.Numpad0) : (keys.ShiftLeft || keys.Space)) : keys.Space;
   if (L || T.left) steer -= 1;
   if (Rk || T.right) steer += 1;
+  if (T.slideOn) { steer = T.slide; analog = true; }
   if (U || T.gas) gas = 1;
   if (D || T.brake) brake = 1;
   if (H || T.hand) hand = 1;
@@ -1595,7 +1651,7 @@ function raceStep(dt) {
     r.acc -= DT; steps++;
   }
   if (steps === 12) r.acc = 0;
-  for (const c of r.cars) c.sync(dt);
+  for (const c of r.cars) c.syncAll(dt);
   // player helpers
   for (const p of r.players) {
     if (r.started && !p.finished) {
@@ -2176,7 +2232,7 @@ function crashStep(dtReal, fixed = false) {
   }
   // aftertouch: steer your wreck while it's still moving
   if (p && p.wrecked && !C.ended) {
-    let st = 0; if (keys.ArrowLeft || keys.KeyA || touchState.left) st -= 1; if (keys.ArrowRight || keys.KeyD || touchState.right) st += 1;
+    let st = 0; if (keys.ArrowLeft || keys.KeyA || touchState.left) st -= 1; if (keys.ArrowRight || keys.KeyD || touchState.right) st += 1; if (touchState.slideOn) st = touchState.slide;
     const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const g of pads) if (g && Math.abs(g.axes[0]) > 0.2) { st = g.axes[0]; break; }
     const v = p.speed;
     if (v > 2 && st) { const k = 9 * Math.min(1, v / 10) * dt; p.vx += (-p.vz / v) * st * k; p.vz += (p.vx / v) * st * k; }
@@ -2192,7 +2248,7 @@ function crashStep(dtReal, fixed = false) {
     C.acc -= DT; steps++;
   }
   if (steps === 14) C.acc = 0;
-  for (const c of C.cars) c.sync(dt);
+  for (const c of C.cars) c.syncAll(dt);
   // remove traffic that has driven off the map
   for (let i = C.cars.length - 1; i >= 0; i--) {
     const c = C.cars[i];
@@ -2336,6 +2392,7 @@ function renderMenu() {
   }
   for (const seg of document.querySelectorAll('.seg')) for (const b of seg.children) b.classList.toggle('on', String(save[seg.dataset.opt]) === b.dataset.v);
   const two = save.players === 2 && !crashMode;
+  $('steerOpt').hidden = !isTouch; document.body.classList.toggle('slide', save.slide === 1);
   $('p2pick').hidden = !two; $('help2').hidden = !two; $('helpKeys').hidden = isTouch || two;
   if (two) {
     const s2 = CARS.find(c => c.id === save.car2[save.mode]) || CARS[1];
@@ -2396,7 +2453,7 @@ function frame(now) {
   } else if (crash && !paused) {
     crashStep(dt);
   } else if (!race && !crash) {
-    for (const c of menuCars) c.sync(dt);
+    for (const c of menuCars) c.syncAll(dt);
   }
   if (fx) fx.update(paused ? 0 : dt);
   updateCamera(paused ? 0 : dt);
