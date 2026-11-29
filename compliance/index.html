@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compliance Board</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#16202a;--mut:#5f6b78;--line:#dde3e9;--accent:#1f5fa8;--good:#2e7d4f;--warn:#b7791f;--bad:#c0392b;--goodbg:#e3f3ea;--warnbg:#fbf0dc;--badbg:#fbe3e0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171c;--card:#1b2229;--ink:#e8edf2;--mut:#9aa6b2;--line:#2c3640;--accent:#6aa5ea;--good:#5cc28a;--warn:#e0a84a;--bad:#ef6f61;--goodbg:#1c3327;--warnbg:#3a2e17;--badbg:#3d1f1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;justify-content:space-between;margin-bottom:16px}
+h1{font-size:24px;margin:0}
+header p{margin:2px 0 0;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:28px;line-height:1.1}
+.kpi span{color:var(--mut);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+form.add{display:grid;grid-template-columns:repeat(6,1fr) auto;gap:8px;align-items:end}
+@media (max-width:960px){form.add{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--accent);color:#fff;white-space:nowrap}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.x{background:transparent;color:var(--mut);padding:4px 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar select{width:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+td input[type=checkbox]{width:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.Overdue{background:var(--badbg);color:var(--bad)}
+.Due{background:var(--warnbg);color:var(--warn)}
+.NoCert{background:var(--warnbg);color:var(--warn)}
+.OK{background:var(--goodbg);color:var(--good)}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;min-width:80px}
+.meter i{display:block;height:100%}
+pre{background:var(--bg);border-radius:8px;padding:12px;white-space:pre-wrap;margin:0;font:13px/1.5 ui-monospace,monospace}
+.empty{color:var(--mut);text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Compliance Board</h1>
+    <p>Statutory and PPM compliance across sites: what's due, what's overdue, and a summary ready for the governance pack.</p>
+  </div>
+  <div class="bar">
+    <button class="ghost" id="sample">Load sample data</button>
+    <button class="ghost" id="csv">Export CSV</button>
+    <button class="ghost" id="backup">Back up</button>
+    <button class="ghost" id="restoreBtn">Restore</button>
+    <input type="file" id="restore" accept=".json" hidden>
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b id="kPct">–</b><span>compliance</span></div>
+  <div class="kpi"><b id="kOver" style="color:var(--bad)">0</b><span>overdue</span></div>
+  <div class="kpi"><b id="kDue" style="color:var(--warn)">0</b><span>due in 30 days</span></div>
+  <div class="kpi"><b id="kCert" style="color:var(--warn)">0</b><span>certificate missing</span></div>
+  <div class="kpi"><b id="kTotal">0</b><span>items tracked</span></div>
+</div>
+
+<div class="card">
+  <h2>Add a compliance item</h2>
+  <form class="add" id="add">
+    <div><label for="fSite">Site</label><input id="fSite" list="sites" required placeholder="e.g. Leeds HQ"><datalist id="sites"></datalist></div>
+    <div><label for="fCat">Requirement</label><select id="fCat"></select></div>
+    <div><label for="fOwner">Owner</label><input id="fOwner" placeholder="Name"></div>
+    <div><label for="fLast">Last completed</label><input id="fLast" type="date" required></div>
+    <div><label for="fFreq">Frequency</label><select id="fFreq">
+      <option value="1">Monthly</option><option value="3">Quarterly</option><option value="6">6-monthly</option><option value="12" selected>Annual</option><option value="24">2-yearly</option><option value="60">5-yearly</option></select></div>
+    <div><label for="fCert">Certificate on file</label><select id="fCert"><option value="1">Yes</option><option value="0">No</option></select></div>
+    <button type="submit">Add</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+    <h2 style="margin:0">Register</h2>
+    <div class="bar">
+      <select id="filterSite"><option value="">All sites</option></select>
+      <select id="filterStatus"><option value="">All statuses</option><option>Overdue</option><option value="Due">Due in 30 days</option><option value="NoCert">Certificate missing</option><option value="OK">Compliant</option></select>
+    </div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Status</th><th>Site</th><th>Requirement</th><th>Owner</th><th>Last done</th><th>Next due</th><th>Days</th><th>Cert</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>By site</h2>
+    <div class="scroll"><table><thead><tr><th>Site</th><th>Items</th><th>Overdue</th><th>Compliance</th><th></th></tr></thead><tbody id="bySite"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>By requirement</h2>
+    <div class="scroll"><table><thead><tr><th>Requirement</th><th>Items</th><th>Overdue</th><th>Compliance</th><th></th></tr></thead><tbody id="byCat"></tbody></table></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+    <h2 style="margin:0">Governance summary</h2>
+    <button id="copy">Copy summary</button>
+  </div>
+  <pre id="summary"></pre>
+</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CATS = ['Fire alarm','Emergency lighting','Fire extinguishers','Sprinklers','Gas safety','Legionella risk assessment','Water temperature checks','Fixed wire testing (EICR)','PAT testing','LOLER (lifts)','PSSR (pressure systems)','F-Gas (air con)','Asbestos survey','Fire risk assessment','Lightning protection'];
+const LABEL = {Overdue:'Overdue', Due:'Due in 30 days', NoCert:'Certificate missing', OK:'Compliant'};
+const KEY = 'compliance-board';
+let items = [];
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const iso = d => d.toISOString().slice(0,10);
+const fmt = s => s ? new Date(s + 'T00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) : '';
+function addMonths(s, m){ const d = new Date(s + 'T00:00'); const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + m); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth()+1, 0).getDate())); return d; }
+
+function enrich(it){
+  const due = addMonths(it.last, +it.freq);
+  const days = Math.round((due - today()) / 864e5);
+  const status = days < 0 ? 'Overdue' : !it.cert ? 'NoCert' : days <= 30 ? 'Due' : 'OK';
+  return {...it, due: iso(due), days, status};
+}
+// "Compliant" for the KPI = in date with a certificate (due-soon still counts as compliant today)
+const compliant = e => e.status === 'OK' || e.status === 'Due';
+
+function load(){ try{ items = JSON.parse(localStorage.getItem(KEY) || '[]'); }catch(e){ items = []; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(items)); }catch(e){} }
+
+function pctCell(list){
+  if (!list.length) return '<td>–</td><td></td>';
+  const p = Math.round(100 * list.filter(compliant).length / list.length);
+  const c = p >= 95 ? 'var(--good)' : p >= 85 ? 'var(--warn)' : 'var(--bad)';
+  return `<td style="color:${c};font-weight:600">${p}%</td><td><div class="meter"><i style="width:${p}%;background:${c}"></i></div></td>`;
+}
+function groupTable(el, all, key){
+  const groups = {};
+  all.forEach(e => (groups[e[key]] = groups[e[key]] || []).push(e));
+  const rows = Object.entries(groups).sort((a,b) => b[1].filter(e => e.status==='Overdue').length - a[1].filter(e => e.status==='Overdue').length || a[0].localeCompare(b[0]));
+  el.innerHTML = rows.length ? rows.map(([k,l]) => `<tr><td>${esc(k)}</td><td>${l.length}</td><td style="color:${l.some(e=>e.status==='Overdue')?'var(--bad)':'inherit'}">${l.filter(e=>e.status==='Overdue').length}</td>${pctCell(l)}</tr>`).join('') : '<tr><td colspan="5" class="empty">Nothing yet</td></tr>';
+}
+
+function render(){
+  const all = items.map(enrich);
+  const sites = [...new Set(all.map(e => e.site))].sort();
+
+  // KPIs
+  $('kTotal').textContent = all.length;
+  $('kOver').textContent = all.filter(e => e.status==='Overdue').length;
+  $('kDue').textContent = all.filter(e => e.status==='Due').length;
+  $('kCert').textContent = all.filter(e => e.status==='NoCert').length;
+  const pct = all.length ? Math.round(100 * all.filter(compliant).length / all.length) : null;
+  $('kPct').textContent = pct === null ? '–' : pct + '%';
+  $('kPct').style.color = pct === null ? '' : pct >= 95 ? 'var(--good)' : pct >= 85 ? 'var(--warn)' : 'var(--bad)';
+
+  // filters and site list
+  const fs = $('filterSite').value;
+  $('filterSite').innerHTML = '<option value="">All sites</option>' + sites.map(s => `<option${s===fs?' selected':''}>${esc(s)}</option>`).join('');
+  $('sites').innerHTML = sites.map(s => `<option value="${esc(s)}">`).join('');
+  const st = $('filterStatus').value;
+
+  const shown = all.filter(e => (!fs || e.site === fs) && (!st || e.status === st)).sort((a,b) => a.days - b.days);
+  $('rows').innerHTML = shown.length ? shown.map(e => `<tr>
+    <td><span class="pill ${e.status}">${LABEL[e.status]}</span></td>
+    <td>${esc(e.site)}</td><td>${esc(e.cat)}</td><td>${esc(e.owner) || '<span style="color:var(--mut)">–</span>'}</td>
+    <td>${fmt(e.last)}</td><td>${fmt(e.due)}</td>
+    <td style="color:${e.days<0?'var(--bad)':e.days<=30?'var(--warn)':'inherit'}">${e.days<0 ? Math.abs(e.days)+' over' : e.days}</td>
+    <td><input type="checkbox" data-cert="${e.id}" ${e.cert?'checked':''} aria-label="Certificate on file"></td>
+    <td style="white-space:nowrap"><button class="ghost" data-done="${e.id}" title="Mark as completed today">Done today</button> <button class="x" data-del="${e.id}" title="Delete">✕</button></td>
+  </tr>`).join('') : `<tr><td colspan="9" class="empty">${items.length ? 'No items match these filters.' : 'No items yet. Add one above, or load the sample data to see how it works.'}</td></tr>`;
+
+  groupTable($('bySite'), all, 'site');
+  groupTable($('byCat'), all, 'cat');
+  $('summary').textContent = summary(all, pct);
+}
+
+function summary(all, pct){
+  if (!all.length) return 'Add some items to generate a summary.';
+  const over = all.filter(e => e.status==='Overdue').sort((a,b) => a.days-b.days);
+  const due = all.filter(e => e.status==='Due').sort((a,b) => a.days-b.days);
+  const cert = all.filter(e => e.status==='NoCert');
+  const sites = [...new Set(all.map(e => e.site))];
+  const line = e => `  - ${e.site}: ${e.cat}${e.owner ? ' (' + e.owner + ')' : ''}, ${e.days<0 ? Math.abs(e.days)+' days overdue' : 'due ' + fmt(e.due)}`;
+  let s = `Compliance summary, ${today().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}\n\n`;
+  s += `Overall compliance: ${pct}% (${all.filter(compliant).length} of ${all.length} items across ${sites.length} site${sites.length>1?'s':''}).\n`;
+  s += `Overdue: ${over.length}. Due in the next 30 days: ${due.length}. Certificates missing: ${cert.length}.\n`;
+  if (over.length) s += `\nOverdue, needs action:\n${over.map(line).join('\n')}\n`;
+  if (cert.length) s += `\nIn date but no certificate on file:\n${cert.map(e => `  - ${e.site}: ${e.cat}${e.owner ? ' (' + e.owner + ')' : ''}`).join('\n')}\n`;
+  if (due.length) s += `\nComing up in the next 30 days:\n${due.map(line).join('\n')}\n`;
+  if (!over.length && !cert.length) s += `\nNo overdue items and all certificates on file.\n`;
+  return s;
+}
+
+$('fCat').innerHTML = CATS.map(c => `<option>${c}</option>`).join('');
+$('fLast').value = iso(today());
+$('add').onsubmit = e => {
+  e.preventDefault();
+  items.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), site: $('fSite').value.trim(), cat: $('fCat').value, owner: $('fOwner').value.trim(), last: $('fLast').value, freq: +$('fFreq').value, cert: $('fCert').value === '1'});
+  save(); render();
+  $('fOwner').value = '';
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.del && confirm('Delete this item?')){ items = items.filter(i => i.id !== t.dataset.del); save(); render(); }
+  if (t.dataset.done){ const it = items.find(i => i.id === t.dataset.done); it.last = iso(today()); it.cert = false; save(); render(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.cert){ items.find(i => i.id === e.target.dataset.cert).cert = e.target.checked; save(); render(); }
+});
+$('filterSite').onchange = render;
+$('filterStatus').onchange = render;
+
+$('sample').onclick = () => {
+  if (items.length && !confirm('Replace your current items with sample data?')) return;
+  const ago = (days) => { const d = today(); d.setDate(d.getDate() - days); return iso(d); };
+  const S = [
+    ['Leeds Office','Fire alarm','J. Patel',6,175,1],['Leeds Office','Emergency lighting','J. Patel',12,380,1],['Leeds Office','Gas safety','R. Hughes',12,340,1],
+    ['Leeds Office','Fixed wire testing (EICR)','R. Hughes',60,900,1],['Leeds Office','Legionella risk assessment','A. Khan',24,400,0],
+    ['Manchester Depot','Fire alarm','S. Brown',6,120,1],['Manchester Depot','LOLER (lifts)','S. Brown',6,200,1],['Manchester Depot','PSSR (pressure systems)','S. Brown',12,355,1],
+    ['Manchester Depot','F-Gas (air con)','T. Evans',12,90,1],['Manchester Depot','Water temperature checks','A. Khan',1,20,1],
+    ['Birmingham Hub','Fire risk assessment','L. Green',12,420,1],['Birmingham Hub','Sprinklers','L. Green',3,60,1],['Birmingham Hub','Asbestos survey','L. Green',12,100,0],
+    ['Birmingham Hub','Emergency lighting','T. Evans',12,250,1],['Birmingham Hub','Gas safety','R. Hughes',12,30,1]
+  ];
+  items = S.map(([site,cat,owner,freq,daysAgo,cert],i) => ({id:'s'+i, site, cat, owner, freq, last: ago(daysAgo), cert: !!cert}));
+  save(); render();
+};
+
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; a.click();
+}
+$('csv').onclick = () => {
+  const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+  const rows = items.map(enrich).sort((a,b) => a.days-b.days).map(e => [LABEL[e.status], e.site, e.cat, e.owner, e.last, e.freq, e.due, e.days, e.cert?'Yes':'No'].map(q).join(','));
+  download(`compliance-${iso(today())}.csv`, ['Status,Site,Requirement,Owner,Last completed,Frequency (months),Next due,Days to due,Certificate'].concat(rows).join('\n'), 'text/csv');
+};
+$('backup').onclick = () => download(`compliance-backup-${iso(today())}.json`, JSON.stringify(items, null, 2), 'application/json');
+$('restoreBtn').onclick = () => $('restore').click();
+$('restore').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try{ const data = JSON.parse(await f.text()); if (!Array.isArray(data)) throw 0; items = data; save(); render(); }
+  catch(err){ alert('That file isn\'t a Compliance Board backup.'); }
+  e.target.value = '';
+};
+$('copy').onclick = async () => { try{ await navigator.clipboard.writeText($('summary').textContent); $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy summary', 1200); }catch(e){} };
+
+load(); render();
+</script>
+</body>
+</html>

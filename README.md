@@ -101,6 +101,7 @@ All thirteen games, plus Moth Synth, are published with the tracker and can be i
 | Moth Synth | https://kinapak-ux.github.io/Claude/synth/ |
 | Overhead (satellite tracker) | https://kinapak-ux.github.io/Claude/satellites/ |
 | Photo to 3D | https://kinapak-ux.github.io/Claude/photo-3d/ |
+| Compliance Board (site compliance tracker) | https://kinapak-ux.github.io/Claude/compliance/ |
 
 **To install:** on Android, open the game in Chrome, tap **⋮** and then **Install app** (or **Add to Home screen**). On iPhone, open it in Safari, tap **Share** and then **Add to Home Screen**.
 
