@@ -7,6 +7,7 @@
 <style>
 :root{--bg:#f4f6f8;--card:#fff;--ink:#16202a;--mut:#5f6b78;--line:#dde3e9;--accent:#1f5fa8;--good:#2e7d4f;--warn:#b7791f;--bad:#c0392b;--goodbg:#e3f3ea;--warnbg:#fbf0dc;--badbg:#fbe3e0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171c;--card:#1b2229;--ink:#e8edf2;--mut:#9aa6b2;--line:#2c3640;--accent:#6aa5ea;--good:#5cc28a;--warn:#e0a84a;--bad:#ef6f61;--goodbg:#1c3327;--warnbg:#3a2e17;--badbg:#3d1f1c}}
+:root[data-theme="dark"]{--bg:#12171c;--card:#1b2229;--ink:#e8edf2;--mut:#9aa6b2;--line:#2c3640;--accent:#6aa5ea;--good:#5cc28a;--warn:#e0a84a;--bad:#ef6f61;--goodbg:#1c3327;--warnbg:#3a2e17;--badbg:#3d1f1c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
 .wrap{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
@@ -125,6 +126,14 @@ const CATS = ['Fire alarm','Emergency lighting','Fire extinguishers','Sprinklers
 const LABEL = {Overdue:'Overdue', Due:'Due in 30 days', NoCert:'Certificate missing', OK:'Compliant'};
 const KEY = 'compliance-board';
 let items = [];
+// Ask "Sure?" on the button itself instead of a pop-up (pop-ups are blocked in some viewers)
+function armed(btn, label){
+  if (btn.dataset.armed){ return true; }
+  const old = btn.textContent; btn.dataset.armed = '1'; btn.textContent = label;
+  setTimeout(() => { if (btn.isConnected){ delete btn.dataset.armed; btn.textContent = old; } }, 3000);
+  return false;
+}
+function flash(btn, msg){ const old = btn.textContent; btn.textContent = msg; setTimeout(() => btn.textContent = old, 1800); }
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
@@ -218,7 +227,7 @@ $('add').onsubmit = e => {
 };
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.del && confirm('Delete this item?')){ items = items.filter(i => i.id !== t.dataset.del); save(); render(); }
+  if (t.dataset.del && armed(t, 'Delete?')){ items = items.filter(i => i.id !== t.dataset.del); save(); render(); }
   if (t.dataset.done){ const it = items.find(i => i.id === t.dataset.done); it.last = iso(today()); it.cert = false; save(); render(); }
 });
 document.addEventListener('change', e => {
@@ -228,7 +237,8 @@ $('filterSite').onchange = render;
 $('filterStatus').onchange = render;
 
 $('sample').onclick = () => {
-  if (items.length && !confirm('Replace your current items with sample data?')) return;
+  if (items.length && !armed($('sample'), 'Replace my items?')) return;
+  delete $('sample').dataset.armed; $('sample').textContent = 'Load sample data';
   const ago = (days) => { const d = today(); d.setDate(d.getDate() - days); return iso(d); };
   const S = [
     ['Leeds Office','Fire alarm','J. Patel',6,175,1],['Leeds Office','Emergency lighting','J. Patel',12,380,1],['Leeds Office','Gas safety','R. Hughes',12,340,1],
@@ -242,22 +252,22 @@ $('sample').onclick = () => {
   save(); render();
 };
 
-function download(name, text, type){
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], {type}));
-  a.download = name; a.click();
+// Downloads and copies to the clipboard, so it works even where downloads are blocked
+async function download(name, text, type, btn){
+  try{ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); }catch(e){}
+  try{ await navigator.clipboard.writeText(text); flash(btn, 'Saved and copied'); }catch(e){ flash(btn, 'Saved'); }
 }
 $('csv').onclick = () => {
   const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
   const rows = items.map(enrich).sort((a,b) => a.days-b.days).map(e => [LABEL[e.status], e.site, e.cat, e.owner, e.last, e.freq, e.due, e.days, e.cert?'Yes':'No'].map(q).join(','));
-  download(`compliance-${iso(today())}.csv`, ['Status,Site,Requirement,Owner,Last completed,Frequency (months),Next due,Days to due,Certificate'].concat(rows).join('\n'), 'text/csv');
+  download(`compliance-${iso(today())}.csv`, ['Status,Site,Requirement,Owner,Last completed,Frequency (months),Next due,Days to due,Certificate'].concat(rows).join('\n'), 'text/csv', $('csv'));
 };
-$('backup').onclick = () => download(`compliance-backup-${iso(today())}.json`, JSON.stringify(items, null, 2), 'application/json');
+$('backup').onclick = () => download(`compliance-backup-${iso(today())}.json`, JSON.stringify(items, null, 2), 'application/json', $('backup'));
 $('restoreBtn').onclick = () => $('restore').click();
 $('restore').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try{ const data = JSON.parse(await f.text()); if (!Array.isArray(data)) throw 0; items = data; save(); render(); }
-  catch(err){ alert('That file isn\'t a Compliance Board backup.'); }
+  catch(err){ flash($('restoreBtn'), 'Not a backup file'); }
   e.target.value = '';
 };
 $('copy').onclick = async () => { try{ await navigator.clipboard.writeText($('summary').textContent); $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy summary', 1200); }catch(e){} };
