@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copy Desk</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1c1a;--mut:#6b675f;--line:#e2ddd3;--accent:#b4441f;--good:#2e7d4f;--warn:#b7791f;--bad:#c0392b;--mark:#ffe8a3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171614;--card:#211f1c;--ink:#efebe4;--mut:#a39d92;--line:#36322c;--accent:#e2774f;--good:#5cc28a;--warn:#e0a84a;--bad:#ef6f61;--mark:#5a4a12}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+header h1{font:700 26px Georgia,serif;margin:0}
+header p{margin:4px 0 18px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+textarea#body{min-height:340px;font:16px/1.6 Georgia,serif;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--accent);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:8px;padding:8px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--mut)}
+ul.issues{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+ul.issues li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:8px;align-items:flex-start}
+ul.issues li:last-child{border:0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;margin-top:6px}
+.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}.dot.good{background:var(--good)}
+mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:3px}
+pre{background:var(--bg);border-radius:8px;padding:10px;overflow:auto;max-height:340px;font-size:13px;white-space:pre-wrap;word-break:break-word;margin:0}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{padding:6px 10px;font-size:13px}
+.status{display:flex;gap:6px;flex-wrap:wrap}
+.status button{flex:1;min-width:90px;font-size:13px;padding:8px}
+.status button.on{outline:2px solid var(--ink)}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Copy Desk</h1>
+  <p>Paste a story, check it against house style, and export it ready for your CMS.</p>
+</header>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>Story</h2>
+      <label for="headline">Headline</label>
+      <input id="headline" placeholder="e.g. Council approves new library for town centre">
+      <div class="row" style="margin-top:0;gap:12px">
+        <div style="flex:1;min-width:140px"><label for="author">Byline</label><input id="author" placeholder="Author name"></div>
+        <div style="flex:1;min-width:140px"><label for="section">Section</label>
+          <select id="section"><option>News</option><option>Features</option><option>Opinion</option><option>Culture</option><option>Business</option><option>Sport</option></select></div>
+      </div>
+      <label for="body">Body copy</label>
+      <textarea id="body" placeholder="Paste or write the article here…"></textarea>
+      <div class="row">
+        <button id="fix">Fix house style</button>
+        <button class="ghost" id="sample">Load sample</button>
+        <button class="ghost" id="clear">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Workflow stage</h2>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>At a glance</h2>
+      <div class="stats">
+        <div class="stat"><b id="sWords">0</b><span>words</span></div>
+        <div class="stat"><b id="sRead">0</b><span>min read</span></div>
+        <div class="stat"><b id="sEase">–</b><span>reading ease</span></div>
+        <div class="stat"><b id="sIssues">0</b><span>issues</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Editorial checks</h2>
+      <ul class="issues" id="issues"></ul>
+    </div>
+
+    <div class="card">
+      <h2>CMS export</h2>
+      <div class="tabs">
+        <button class="ghost" data-fmt="json">JSON</button>
+        <button class="ghost" data-fmt="md">Markdown</button>
+        <button class="ghost" data-fmt="html">HTML</button>
+      </div>
+      <pre id="out"></pre>
+      <div class="row">
+        <button id="copy">Copy</button>
+        <button class="ghost" id="download">Download</button>
+      </div>
+      <small>Slug, excerpt and tags are generated for you.</small>
+    </div>
+
+    <div class="card">
+      <h2>House style rules</h2>
+      <small>One per line: <code>wrong =&gt; right</code>. Saved in this browser.</small>
+      <textarea id="rules" style="min-height:140px;font:13px/1.5 ui-monospace,monospace;margin-top:6px"></textarea>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STAGES = ['Draft','Edit','Sub-edit','Legal','Ready','Published'];
+const DEFAULT_RULES = `e-mail => email
+on-line => online
+web site => website
+per cent => %
+towards => toward
+alright => all right
+in order to => to
+at this point in time => now
+due to the fact that => because
+a number of => several
+utilise => use
+very unique => unique`;
+const STOP = new Set('the a an and or but if of to in on at for with by from as is are was were be been it its this that these those he she they we you i his her their our your not no so than then there here into over after before about also has have had will would can could said says new more most one two who what which when where while just up out'.split(' '));
+
+let fmt = 'json', stage = 'Draft';
+
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem('copydesk') || '{}');
+    ['headline','author','body'].forEach(k => { if (s[k]) $(k).value = s[k]; });
+    if (s.section) $('section').value = s.section;
+    if (s.stage) stage = s.stage;
+    $('rules').value = s.rules || DEFAULT_RULES;
+  }catch(e){ $('rules').value = DEFAULT_RULES; }
+}
+function save(){
+  try{ localStorage.setItem('copydesk', JSON.stringify({headline:$('headline').value, author:$('author').value, section:$('section').value, body:$('body').value, rules:$('rules').value, stage})); }catch(e){}
+}
+
+function rules(){
+  return $('rules').value.split('\n').map(l => l.split('=>').map(s => s.trim())).filter(p => p.length === 2 && p[0]);
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const ruleRe = w => new RegExp('\\b' + reEsc(w) + '\\b', 'gi');
+
+function syllables(w){
+  w = w.toLowerCase().replace(/[^a-z]/g,'');
+  if (w.length <= 3) return 1;
+  w = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');
+  const m = w.match(/[aeiouy]{1,2}/g);
+  return m ? m.length : 1;
+}
+const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').split('-').filter(w => !STOP.has(w) || w.length > 3).slice(0,8).join('-');
+
+function analyse(){
+  const text = $('body').value, head = $('headline').value.trim();
+  const words = text.match(/[A-Za-z0-9’'-]+/g) || [];
+  const sentences = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => /\w/.test(s));
+  const paras = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  const issues = [];
+
+  if (!head) issues.push(['bad','No headline yet.']);
+  else if (head.length > 70) issues.push(['warn', `Headline is ${head.length} characters; aim for 70 or fewer so it isn't cut off in search results.`]);
+  if (!$('author').value.trim()) issues.push(['warn','No byline.']);
+  if (words.length && words.length < 150) issues.push(['warn', `Only ${words.length} words; is this a brief?`]);
+
+  for (const [wrong, right] of rules()){
+    const n = (text.match(ruleRe(wrong)) || []).length;
+    if (n) issues.push(['bad', `House style: <mark>${esc(wrong)}</mark> → ${esc(right)} (${n}×)`]);
+  }
+  sentences.forEach(s => {
+    const n = s.split(/\s+/).length;
+    if (n > 35) issues.push(['warn', `Long sentence (${n} words): “${esc(s.slice(0,70))}…”`]);
+  });
+  const passive = text.match(/\b(?:is|are|was|were|be|been|being)\s+\w+ed\b/gi) || [];
+  if (passive.length) issues.push(['warn', `Possible passive voice: ${[...new Set(passive.map(p => p.toLowerCase()))].slice(0,4).map(p => `<mark>${esc(p)}</mark>`).join(', ')}`]);
+  const dup = text.match(/\b(\w+)\s+\1\b/gi);
+  if (dup) issues.push(['bad', `Repeated word: ${dup.slice(0,3).map(d => `<mark>${esc(d)}</mark>`).join(', ')}`]);
+  if (/ {2,}/.test(text)) issues.push(['warn','Double spaces in the copy.']);
+  if (/["']/.test(text)) issues.push(['warn','Straight quotes found; “Fix house style” will curl them.']);
+  paras.forEach((p,i) => { const n = p.split(/\s+/).length; if (n > 90) issues.push(['warn', `Paragraph ${i+1} is ${n} words; consider splitting for online reading.`]); });
+  if (paras[0] && paras[0].split(/\s+/).length > 45) issues.push(['warn','Intro paragraph is over 45 words; tighten the lede.']);
+  if (!issues.length && words.length) issues.push(['good','Clean copy. Nothing to flag.']);
+
+  const syl = words.reduce((a,w) => a + syllables(w), 0);
+  const ease = words.length && sentences.length ? Math.round(206.835 - 1.015*(words.length/sentences.length) - 84.6*(syl/words.length)) : null;
+
+  $('sWords').textContent = words.length;
+  $('sRead').textContent = Math.max(words.length ? 1 : 0, Math.round(words.length/230));
+  $('sEase').textContent = ease === null ? '–' : Math.max(0, Math.min(100, ease));
+  $('sEase').style.color = ease === null ? '' : ease >= 60 ? 'var(--good)' : ease >= 40 ? 'var(--warn)' : 'var(--bad)';
+  const count = issues.filter(i => i[0] !== 'good').length;
+  $('sIssues').textContent = count;
+  $('sIssues').style.color = count ? 'var(--bad)' : 'var(--good)';
+  $('issues').innerHTML = issues.length ? issues.map(([k,m]) => `<li><span class="dot ${k}"></span><span>${m}</span></li>`).join('') : '<li><small>Start typing to see checks.</small></li>';
+
+  // CMS record
+  const freq = {};
+  words.forEach(w => { const k = w.toLowerCase().replace(/[’']s$/,''); if (k.length > 3 && !STOP.has(k) && !/^\d+$/.test(k)) freq[k] = (freq[k]||0) + 1; });
+  const tags = Object.entries(freq).sort((a,b) => b[1]-a[1]).slice(0,5).map(e => e[0]);
+  let excerpt = (paras[0] || '').replace(/\s+/g,' ');
+  if (excerpt.length > 155) excerpt = excerpt.slice(0,152).replace(/\s\S*$/,'') + '…';
+  const rec = {title: head, slug: slugify(head || paras[0] || ''), author: $('author').value.trim(), section: $('section').value, status: stage, excerpt, tags, word_count: words.length, reading_time_min: Math.max(1, Math.round(words.length/230)), body: paras};
+  render(rec);
+}
+
+function render(r){
+  let out;
+  if (fmt === 'json') out = JSON.stringify(r, null, 2);
+  else if (fmt === 'md') out = `---\ntitle: "${r.title.replace(/"/g,'\\"')}"\nslug: ${r.slug}\nauthor: ${r.author}\nsection: ${r.section}\nstatus: ${r.status}\nexcerpt: "${r.excerpt.replace(/"/g,'\\"')}"\ntags: [${r.tags.join(', ')}]\n---\n\n${r.body.join('\n\n')}\n`;
+  else out = `<article data-slug="${esc(r.slug)}" data-section="${esc(r.section)}">\n  <h1>${esc(r.title)}</h1>\n  <p class="byline">By ${esc(r.author)}</p>\n${r.body.map(p => `  <p>${esc(p)}</p>`).join('\n')}\n</article>\n`;
+  $('out').textContent = out;
+  document.querySelectorAll('[data-fmt]').forEach(b => b.className = b.dataset.fmt === fmt ? '' : 'ghost');
+}
+
+function fixAll(){
+  let t = $('body').value;
+  for (const [wrong, right] of rules()) t = t.replace(ruleRe(wrong), m => m[0] === m[0].toUpperCase() && right[0] !== '%' ? right[0].toUpperCase() + right.slice(1) : right);
+  t = t.replace(/(\d) %/g,'$1%')
+       .replace(/\b(\w+)\s+\1\b/gi,'$1')
+       .replace(/ {2,}/g,' ')
+       .replace(/(^|[\s(\[—-])"/g,'$1“').replace(/"/g,'”')
+       .replace(/(^|[\s(\[—-])'/g,'$1‘').replace(/'/g,'’');
+  $('body').value = t;
+  update();
+}
+
+function drawStages(){
+  $('status').innerHTML = STAGES.map(s => `<button class="${s === stage ? 'on' : 'ghost'}" data-stage="${s}">${s}</button>`).join('');
+}
+
+function update(){ analyse(); save(); }
+
+const SAMPLE = {headline:'Council approves new library for town centre', author:'Sam Reid', body:`The town council has voted to build a new library on the site of the old market hall, ending a three-year debate about the future of the building which has stood empty since 2021 and was described by one councillor as "an eyesore that the whole town has had to look at every single day".
+
+The decision was made at a meeting on Tuesday night. Councillors voted 9 to 4 in favour, with two abstentions.  The project is expected to cost £4.2m, and work could start as soon as next spring.
+
+Council leader Priya Shah said the library would be a "very unique" space for families. "In order to serve the the whole community, we need a modern building with study space, free wi-fi and a children's area," she said.
+
+Residents can find out more on the council web site or by e-mail. Around 30 per cent of the cost will come from a national lottery grant.`};
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.fmt){ fmt = t.dataset.fmt; analyse(); }
+  if (t.dataset.stage){ stage = t.dataset.stage; drawStages(); update(); }
+});
+['headline','author','section','body','rules'].forEach(id => $(id).addEventListener('input', update));
+$('fix').onclick = fixAll;
+$('sample').onclick = () => { Object.entries(SAMPLE).forEach(([k,v]) => $(k).value = v); update(); };
+$('clear').onclick = () => { if (confirm('Clear this story?')){ ['headline','author','body'].forEach(k => $(k).value=''); stage='Draft'; drawStages(); update(); } };
+$('copy').onclick = async () => { try{ await navigator.clipboard.writeText($('out').textContent); $('copy').textContent='Copied'; setTimeout(()=>$('copy').textContent='Copy',1200);}catch(e){} };
+$('download').onclick = () => {
+  const ext = {json:'json', md:'md', html:'html'}[fmt];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('out').textContent], {type:'text/plain'}));
+  a.download = (slugify($('headline').value) || 'story') + '.' + ext;
+  a.click();
+};
+
+load(); drawStages(); analyse();
+</script>
+</body>
+</html>
