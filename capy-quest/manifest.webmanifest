@@ -1,0 +1,18 @@
+{
+  "name": "Capy Quest: The Number Muddle",
+  "short_name": "Capy Quest",
+  "description": "A Year 5 maths adventure. Help Capy the capybara un-muddle Hot Spring Valley, one question at a time.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#7fd0ff",
+  "theme_color": "#7fd0ff",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

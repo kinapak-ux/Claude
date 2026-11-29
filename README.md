@@ -91,6 +91,7 @@ All thirteen games, plus Moth Synth, are published with the tracker and can be i
 | Battleships | https://kinapak-ux.github.io/Claude/battleships/ |
 | Snap Race | https://kinapak-ux.github.io/Claude/snap-race/ |
 | Times Table Blaster | https://kinapak-ux.github.io/Claude/times-tables/ |
+| Capy Quest (Year 5 maths adventure) | https://kinapak-ux.github.io/Claude/capy-quest/ |
 | Blow Out the Pumpkin | https://kinapak-ux.github.io/Claude/pumpkin/ |
 | Tee Time '99 (golf) | https://kinapak-ux.github.io/Claude/tee-time/ |
 | City Heat '99 (18+, top-down crime) | https://kinapak-ux.github.io/Claude/city-heat/ |
@@ -115,6 +116,16 @@ Blow Out the Pumpkin: tap **Light the candle**, allow the microphone, then blow 
 - **Go:** 9 lessons (stones, liberties, capturing, escaping atari, ladders, suicide, ko, eyes, scoring). Then a full game on 9×9 or 13×13 against the computer or a friend. Stones in atari get a red ring, **Hint** shows a suggested move, and when both players pass, the owl marks stones it thinks are dead (tap a group to change it) and counts the score (area scoring, 6.5 komi).
 - It works with no signal after being opened just once, including the lessons and games against the computer. Scores earned offline are sent the next time the phone is online.
 - Finished lessons get a tick, saved on that phone. Games against the computer (won or lost) and the number of lessons finished go to the family leaderboard; games against a friend don't.
+
+**Capy Quest: The Number Muddle** is a maths rogue-lite for 10 and 11 year olds, built on the Year 5 maths curriculum (England). The Muddle has jumbled the numbers in Hot Spring Valley, and Capy the capybara (with Pip the bird) sets off to put them back.
+
+- **Battles:** each turn, pick a move and answer a question to power it. *Nibble* is an Easy question (3 damage), *Splash* is Medium (6), *Mega Bonk* is Hard (10) and *Mud Bath* is Easy and gives a shield. Right answers in a row build a streak bonus. The bubble over the enemy shows what it will do next, so a Mud Bath before a big hit is a good idea. Tap Pip for a hint (rules out two wrong answers). A wrong answer misses, and Pip shows how to work it out.
+- **A run:** four realms, each with its own topics, a branching map and a boss: *Riverbank Reeds* (place value, rounding, negative numbers, Roman numerals, adding and subtracting), *Mango Jungle* (times tables, written multiplication and division, ×/÷ by 10, 100 and 1000, factors, multiples, primes, square and cube numbers), *Crystal Caves* (fractions, decimals and percentages) and *Cloud Temple* (measures, perimeter, area, volume, time, money, angles, shapes, coordinates, line graphs and timetables). About a quarter of questions recap earlier realms. On the map: battles, tough battles, mystery events (maths puzzles), shops, treasure and hot springs (heal, or train a move).
+- **Charms and snacks:** 18 charms (such as Lucky Clover for a second try, or Spa Towel for healing after battles) and 5 snacks to use in battle.
+- **Between runs:** every run earns stars to spend at **Capy Camp** on lasting upgrades (more hearts, more hints, starting coins, a revive) and 9 hats.
+- **It adapts:** topics a child gets wrong come up more often. The **Skill Book** shows how they're doing on each of the 37 topics, and any topic can be practised on its own with no enemies.
+- **Settings:** sound and music, *Gentle mode* (more hearts, softer enemies, for younger or less confident players), *Mix all topics*, and switching whole topic areas on or off.
+- Run scores go to the family leaderboard. Progress, stars and the current run are saved on that phone. The artwork (Capy, 20 enemies, four realms) is drawn in code in a flat cartoon style like Kenney's packs, so there are no image files to download.
 
 **Tee Time '99** is a casual golf game in the style of late-90s console golf: chunky pixel sprites, a 3D course and a TV-style ball tracer.
 

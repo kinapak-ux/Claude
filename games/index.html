@@ -173,6 +173,17 @@ main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:12px 16p
 .tt-star{animation:twk 2s ease-in-out infinite alternate}
 @keyframes twk{to{opacity:.2}}
 
+/* ---- Capy Quest ---- */
+.cq-capy{animation:cqbob 2.2s ease-in-out infinite}
+@keyframes cqbob{50%{transform:translateY(2px)}}
+.cq-yuzu{animation:cqbob 1.8s ease-in-out infinite}
+.cq-steam{animation:cqsteam 2.6s ease-in-out infinite}
+@keyframes cqsteam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+.cq-num{animation:cqnum 3s ease-in-out infinite}
+@keyframes cqnum{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-5px) rotate(6deg)}}
+.cq-blob{animation:cqblob 3s ease-in-out infinite;transform-origin:128px 78px}
+@keyframes cqblob{0%,60%{transform:none;opacity:1}70%{transform:translateX(4px) scale(1.1,.85)}85%,100%{transform:scale(.2);opacity:0}}
+
 /* ---- Pumpkin ---- */
 .pk-glow{animation:flick 1.4s ease-in-out infinite}
 @keyframes flick{0%,100%{opacity:1}20%{opacity:.75}35%{opacity:.95}50%{opacity:.6}70%{opacity:.9}85%{opacity:.7}}
@@ -447,6 +458,22 @@ footer a{color:var(--gold);text-decoration:none}
         </g></g>
       </svg></div>
       <div class="info"><h2>Times Table Blaster</h2><p>Blast asteroids by answering times tables. Earn a star per fact.</p><div class="meta"><span>learning</span><span>1 player</span></div></div>
+    </a>
+
+    <!-- Capy Quest -->
+    <a class="tile" href="../capy-quest/" style="--c:#ffcc33;--sb:#0f3a5c" data-f="learn solo">
+      <div class="scene" aria-hidden="true"><svg viewBox="0 0 160 100">
+        <ellipse cx="66" cy="84" rx="62" ry="14" fill="#2a7fb8"/><ellipse cx="66" cy="81" rx="56" ry="11" fill="#6fd0f0"/>
+        <g class="cq-steam" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"><path d="M24 64 q-4 -6 0 -12 q4 -6 0 -12"/><path d="M104 66 q-4 -6 0 -12 q4 -6 0 -12" style="animation-delay:-1.2s"/></g>
+        <g class="cq-capy"><rect x="30" y="56" width="52" height="30" rx="15" fill="#bb8350" stroke="#5a3820" stroke-width="2"/><ellipse cx="62" cy="47" rx="4.5" ry="4" fill="#8d5c34" stroke="#5a3820" stroke-width="2"/>
+          <rect x="56" y="45" width="34" height="28" rx="13" fill="#bb8350" stroke="#5a3820" stroke-width="2"/><rect x="83" y="51" width="7" height="7" rx="3" fill="#4a2c18"/><circle cx="72" cy="56" r="2.6" fill="#2b2233"/><circle cx="71.2" cy="55" r=".9" fill="#fff"/><ellipse cx="76" cy="64" rx="3.5" ry="2.2" fill="#ff7f8f" opacity=".5"/>
+          <circle cx="72" cy="39" r="6.5" fill="#ffc531" stroke="#c98a12" stroke-width="1.8"/><path d="M73 33 q4 -4 8 -1 q-3 3 -8 1z" fill="#5cc96a"/></g>
+        <path d="M8 84 Q66 100 124 84 L126 96 L6 96Z" fill="#6fd0f0"/>
+        <circle class="cq-yuzu" cx="40" cy="86" r="5" fill="#ffc531" stroke="#c98a12" stroke-width="1.5"/>
+        <g class="cq-blob"><path d="M116 88 C116 66 122 58 130 58 C138 58 144 66 144 88Z" fill="#59c3f5" stroke="#2a7fb8" stroke-width="2"/><circle cx="126" cy="72" r="2.2" fill="#2b2233"/><circle cx="134" cy="72" r="2.2" fill="#2b2233"/></g>
+        <g class="cq-num" font-family="Lilita One,sans-serif" font-size="13" fill="#ffcc33" stroke="#0f3a5c" stroke-width="3" paint-order="stroke"><text x="98" y="22">½</text><text x="126" y="36">7×8</text><text x="12" y="22" style="animation-delay:-1s">−3</text></g>
+      </svg></div>
+      <div class="info"><h2>Capy Quest</h2><p>A Year 5 maths adventure. Answer questions to power Capy the capybara's moves.</p><div class="meta"><span>learning</span><span>1 player</span></div></div>
     </a>
 
     <!-- Pumpkin -->
