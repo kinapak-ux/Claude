@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Black Tag Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#140808">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Black Tag">
+<style>
+:root{
+  --bg:#140808; --panel:#1f1010; --panel2:#2a1616; --line:#3d2222;
+  --text:#f6ecea; --muted:#b9a19d; --red:#d7262e; --red2:#ff4d55; --gold:#f0b429; --ok:#3ccf7a;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:calc(10px + env(safe-area-inset-top)) 16px 8px}
+header h1{margin:0;font-size:20px;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+.belt{display:inline-block;width:44px;height:12px;border-radius:3px;background:var(--red);position:relative;box-shadow:0 1px 0 #0006}
+.belt::after{content:"";position:absolute;right:6px;top:0;bottom:0;width:8px;background:#111}
+main{padding:4px 16px 24px;max-width:760px;margin:0 auto}
+h2{font-size:18px;margin:18px 0 8px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button,.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+button.primary{background:var(--red);border-color:var(--red)}
+button.ghost{background:transparent}
+button.small{padding:6px 10px;min-height:34px;font-size:14px}
+button:active{transform:translateY(1px)}
+input,select,textarea{font:inherit;color:var(--text);background:#0e0606;border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+textarea{min-height:70px}
+input[type=range]{accent-color:var(--red);padding:0;border:0;background:none}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;background:transparent;min-height:34px;font-weight:500}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--panel2);color:var(--muted)}
+.tag.new{background:var(--red);color:#fff}
+.tag.pat{background:#4a2a10;color:var(--gold)}
+.stars{display:flex;gap:4px}
+.stars button{min-height:36px;padding:4px 8px;background:transparent;border-color:var(--line);font-size:18px;line-height:1}
+.stars button.on{background:var(--gold);border-color:var(--gold);color:#1a1000}
+.bar{height:8px;border-radius:6px;background:#0e0606;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold))}
+.big{font-size:44px;font-weight:800;line-height:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel2);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:24px}
+ul.pts{margin:6px 0 0;padding-left:20px}
+ul.pts li{margin:3px 0}
+.tech{cursor:pointer}
+.tech .spread h3{margin:0}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#0d0505;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px}
+nav button span{font-size:22px;line-height:1}
+nav button.on{color:var(--text);box-shadow:inset 0 3px 0 var(--red)}
+.move-num{font-size:13px;font-weight:800;color:var(--gold)}
+.stage{text-align:center;padding:26px 14px}
+.stage .call{font-size:34px;font-weight:800;line-height:1.15;margin:10px 0}
+.stage .korean{font-size:18px;color:var(--gold)}
+.timer{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--red)}
+.flash{min-height:150px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:20px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;font-weight:500}
+.opt.right{background:#123d24;border-color:var(--ok)}
+.opt.wrong{background:#4a1316;border-color:var(--red2)}
+.warn{border-color:#6b4a10;background:#241a08}
+.hidden{display:none!important}
+.movecard{border-left:4px solid var(--line)}
+.movecard.done{border-left-color:var(--ok)}
+.movecard.empty{opacity:.75}
+video{width:100%;max-height:60vh;background:#000;border-radius:10px;display:block}
+video.mirror{transform:scaleX(-1)}
+.vpair{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:600px){.vpair{grid-template-columns:1fr 1fr}}
+.vpair video{max-height:40vh}
+.vcap{font-size:12px;font-weight:700;color:var(--gold);margin:6px 0 3px}
+.clip{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.clip.sel .cl{color:var(--gold);font-weight:700}
+.clip .cl{flex:1;font-size:14px}
+.clip button{min-height:36px;padding:4px 10px}
+.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.vbtns label{display:flex;align-items:center;justify-content:center;margin:0;color:var(--text);font-size:16px;font-weight:600;border:1px solid var(--line);border-radius:10px;min-height:44px;background:var(--panel2);cursor:pointer}
+.vbtns label.rec{background:var(--red);border-color:var(--red)}
+.vbtns input{display:none}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<header><h1><span class="belt" aria-hidden="true"></span>Black Tag Trainer</h1>
+<div class="muted small">Red belt → red with black tag · 2nd kup → 1st kup</div></header>
+<main id="app"></main>
+<nav id="nav">
+  <button data-tab="today"><span>🏠</span>Today</button>
+  <button data-tab="moves"><span>🥋</span>Moves</button>
+  <button data-tab="pattern"><span>🧭</span>Pattern</button>
+  <button data-tab="drill"><span>⏱️</span>Drill</button>
+  <button data-tab="theory"><span>📖</span>Theory</button>
+</nav>
+
+<script>
+/* ============================================================
+   CURRICULUM DATA
+   Written for an ITF-style syllabus (red belt 2nd kup → red/black tag 1st kup,
+   new pattern Choong-Moo). Clubs differ: everything below can be edited in the app,
+   and should be checked against your own instructor's syllabus.
+   ============================================================ */
+
+const STANCES = {
+  L: {name:'L-stance', ko:'Niunja sogi', pts:[
+    'About 1½ shoulder widths from rear foot to front foot.',
+    'Weight roughly 70% on the back leg, 30% on the front.',
+    'Rear foot points 90° to the side; front foot points forward (toes slightly in).',
+    'Both knees bent; back knee pushed out over the toes.',
+    'Body half-facing — chest turned away from the opponent.']},
+  W: {name:'Walking stance', ko:'Gunnun sogi', pts:[
+    'About 1½ shoulder widths long and 1 shoulder width wide.',
+    'Weight 50/50.',
+    'Front knee bent so it sits over the heel; rear leg straight.',
+    'Rear foot turned out no more than about 25°.']},
+  S: {name:'Sitting stance', ko:'Annun sogi', pts:[
+    'Feet parallel, about 1½ shoulder widths apart.',
+    'Weight 50/50; knees pushed out over the feet.',
+    'Back straight, hips low — don\'t lean forward.']},
+  F: {name:'Fixed stance', ko:'Gojung sogi', pts:[
+    'Like an L-stance but slightly longer, weight 50/50.',
+    'Both knees bent.']},
+  X: {name:'X-stance', ko:'Kyocha sogi', pts:[
+    'Cross one foot over and in front of the other, balls of both feet in line.',
+    'Weight mostly on the supporting (front) foot.']},
+};
+
+// Individual techniques. "pattern" = appears in Choong-Moo. "new" = typically new at this grade.
+const TECHNIQUES = [
+  {id:'twin-kh-block', name:'Twin knife-hand block', ko:'Sang sonkal makgi', cat:'block', stance:'L', isNew:true, pattern:true,
+   what:'Both knife-hands block at once — the opening move of Choong-Moo.',
+   pts:['Chamber both hands together on the same side before you move.','Both knife-hands arrive on exactly the same beat as the stance lands.','Fingers tight together, thumb bent, wrist straight.','Finish with elbows slightly bent — never locked.','Use the full sine wave: down, up, then down into the block.'],
+   errs:['Hands arriving one after the other.','Stance too short / weight 50-50 instead of 70-30.','Shoulders square on instead of half-facing.'],
+   drill:'10 each side slowly in front of a mirror, then 10 at full speed counting out loud.'},
+  {id:'kh-strike-rising', name:'Knife-hand high front strike with rising block', ko:'Sonkal nopunde ap taerigi', cat:'strike', stance:'W', isNew:true, pattern:true,
+   what:'The strike that follows the twin knife-hand block: one knife-hand strikes high while the other hand rises in front of the forehead.',
+   pts:['Strike target is the neck/temple height of an imaginary opponent.','Striking hand travels in a circle from behind the shoulder.','Back hand finishes in front of the forehead protecting the head.','Hips drive forward — the walking stance does the work.','Strike and stance land together.'],
+   errs:['Back hand drops to the chest.','Leaning forward over the front knee.','Wrist bent on impact.'],
+   drill:'Step forward along a line 10 times, freezing at the end of each to check both hands.'},
+  {id:'kh-guarding', name:'Knife-hand guarding block', ko:'Sonkal daebi makgi', cat:'block', stance:'L', isNew:false, pattern:true,
+   what:'Your "home" block — it appears repeatedly in Choong-Moo, including after the flying side kick and the 360° jump.',
+   pts:['Front knife-hand finishes at about shoulder height.','Rear knife-hand finishes palm up in front of the solar plexus.','Both hands snap into place on the same beat.','Look over the front hand at your target.'],
+   errs:['Rear hand too far from the body or palm facing down.','Front arm too straight.','Weight drifting forward out of L-stance.'],
+   drill:'Practise landing into it from a small hop 10 times — this is how it appears after jumps.'},
+  {id:'flying-side', name:'Flying side piercing kick', ko:'Twimyo yop cha jirugi', cat:'kick', stance:'L', isNew:true, pattern:true,
+   what:'The signature move of Choong-Moo, and a common destruction (breaking) technique at this grade.',
+   pts:['Take off explosively — drive the knees up, not just the kicking leg.','Tuck the kicking leg into a full side-kick chamber in the air.','Kick at the top of the jump, striking with the foot sword (outer edge, heel slightly higher).','Look along the kicking leg at the target.','Land balanced and go straight into the next block (knife-hand guarding block in the pattern).'],
+   errs:['Kicking on the way down.','Leaning back so the kick goes upward.','Landing off balance and stumbling.','No height — it becomes a hop-side-kick.'],
+   drill:'1) 10 tuck jumps. 2) 10 jumps with the side-kick chamber only. 3) 10 full kicks at a pad or target. 4) 5 full kicks landing in guarding block.'},
+  {id:'jump-360', name:'360° jumping turn into guarding block', ko:'Twimyo dolmyo', cat:'footwork', stance:'L', isNew:true, pattern:true,
+   what:'A full jumping spin in Choong-Moo, landing in L-stance with a knife-hand guarding block.',
+   pts:['Turn your head first and spot the landing direction.','Keep arms close to the body while spinning for speed.','Jump up, not across — land roughly where you took off.','Land soft through the knees, straight into L-stance and the block.'],
+   errs:['Under-rotating and landing facing the wrong way.','Arms flying out wide.','Landing with straight legs.'],
+   drill:'Start with 180° jumps, then 270°, then 360°. 5 each way, landing in the stance and holding for 2 seconds.'},
+  {id:'turning', name:'Turning kick', ko:'Dollyo chagi', cat:'kick', isNew:false, pattern:true,
+   what:'Circular kick to the side of the target; used in Choong-Moo combinations and sparring.',
+   pts:['Lift the knee high and across before kicking.','Pivot fully on the supporting foot so the heel points at the target.','Strike with the ball of the foot (toes pulled back) in patterns.','Snap the leg back to chamber before putting it down.'],
+   errs:['No pivot — kicking with the hip closed.','Pointing the toes so you strike with them.','Dropping the guard.'],
+   drill:'10 each leg holding the wall, then 10 each leg free, then 10 on a pad.'},
+  {id:'side-piercing', name:'Side piercing kick', ko:'Yop cha jirugi', cat:'kick', isNew:false, pattern:true,
+   what:'Linear kick with the foot sword. In Choong-Moo it follows on directly from a turning kick.',
+   pts:['Chamber with the knee pointing at the target, foot pulled back.','Pivot the supporting foot so its heel points at the target.','Kick in a straight line — hip, knee and heel in line.','Strike with the foot sword, heel slightly higher than toes.','Re-chamber before landing.'],
+   errs:['Kick rising in an arc instead of straight.','Hip not turned over.','Leaning far back.'],
+   drill:'Turning kick → side piercing kick combination: 10 each leg without putting the foot down between kicks.'},
+  {id:'back-piercing', name:'Back piercing kick', ko:'Dwit cha jirugi', cat:'kick', isNew:true, pattern:true,
+   what:'Straight kick behind you with the foot sword / heel.',
+   pts:['Look over your shoulder at the target first.','Bring the knee up and kick straight back along a line.','Keep the kicking foot\'s toes pointing down.','Don\'t spin round — your hips stay facing away.'],
+   errs:['Kick swinging sideways like a hook.','Not looking at the target.','Losing balance afterwards.'],
+   drill:'10 each leg slowly to a target behind you, then 10 at speed.'},
+  {id:'backfist-side', name:'Back fist side strike', ko:'Dung joomuk yop taerigi', cat:'strike', isNew:false, pattern:true,
+   what:'Strike to the side with the back of the fist.',
+   pts:['Start with the striking fist under the opposite armpit.','Strike in a snapping arc with the back of the two big knuckles.','Opposite hand pulls back to the hip at the same time.','Finish at about shoulder height.'],
+   errs:['Arm fully locked at the end.','Hitting with the flat back of the hand.'],
+   drill:'10 each side in sitting stance, then in walking stance.'},
+  {id:'front-snap', name:'Front snap kick', ko:'Ap cha busigi', cat:'kick', isNew:false, pattern:false,
+   what:'Basic but always marked — keep it sharp for line work and sparring.',
+   pts:['Knee up high first.','Strike with the ball of the foot (toes pulled back).','Snap the foot back before landing.'],
+   errs:['Pushing instead of snapping.','Striking with the toes.'],
+   drill:'20 alternating legs, kihap on every fifth.'},
+  {id:'reverse-turning', name:'Reverse turning kick', ko:'Bandae dollyo chagi', cat:'kick', isNew:false, pattern:false,
+   what:'Spinning hooking kick — often asked for in line work and sparring at senior colour belt.',
+   pts:['Turn the head first to see the target.','Spin on the ball of the supporting foot.','Kick in a flat arc, striking with the back of the heel.','Keep the guard up through the spin.'],
+   errs:['Kicking before the head has turned.','Kick rising too high and pulling you off balance.'],
+   drill:'5 each leg slowly, then 5 at speed to a pad.'},
+  {id:'one-step', name:'One-step sparring', ko:'Ilbo matsogi', cat:'sparring', isNew:false, pattern:false,
+   what:'Partner attacks once; you block/evade and counter. Usually several routines required.',
+   pts:['Wait for the attack — don\'t move early.','Block or evade cleanly, then counter with control.','Finish ready and kihap on the final technique.','Keep distance correct: counters stop just short of contact.'],
+   errs:['Rushing before the partner attacks.','Wild counter with no control.'],
+   drill:'Write down your routines in the notes below and run each 5 times on both sides.'},
+  {id:'free-sparring', name:'Free sparring', ko:'Jayu matsogi', cat:'sparring', isNew:false, pattern:false,
+   what:'Examiners look for control, combinations, movement and good guard at this level.',
+   pts:['Keep the guard up, especially after kicking.','Use combinations of at least 2–3 techniques.','Move off the line — don\'t just stand and trade.','Show a range of kicks, including spinning/jumping where safe.'],
+   errs:['Dropping hands.','Only kicking with the favourite leg.'],
+   drill:'3 × 2-minute shadow-sparring rounds focusing on a different combination each round.'},
+  {id:'destruction', name:'Destruction (breaking)', ko:'Wirok', cat:'other', isNew:false, pattern:false,
+   what:'Many clubs ask for a breaking technique at this grade — often flying side kick or a turning/reverse kick.',
+   pts:['Aim through the board, not at it.','Correct striking surface every time.','Commit fully — hesitation is what hurts.'],
+   errs:['Pulling the technique at the last moment.'],
+   drill:'Practise on a pad held at board height; check with your instructor which technique you\'ll break with.'},
+];
+
+const CATS = {all:'All', new:'New at this grade', pattern:'In Choong-Moo', kick:'Kicks', block:'Blocks', strike:'Strikes', footwork:'Jumps', sparring:'Sparring', other:'Other'};
+
+const PATTERN = {
+  name:'Choong-Moo', moves:30, ready:'Parallel ready stance (Narani junbi sogi)',
+  meaning:'Choong-Moo was the name given to the great Admiral Yi Soon-Sin of the Yi Dynasty. He was reputed to have invented the first armoured battleship (Kobukson) in 1592, which is said to be the precursor of the present-day submarine. The pattern ends with a left-hand attack to symbolise his regrettable death, having no chance to show his unrestrained potentiality, checked by the forced reservation of his loyalty to the king.',
+  // Only the opening moves are pre-filled. Fill the rest from your club's syllabus so the app never
+  // teaches you a wrong move.
+  seed:{
+    1:{stance:'L',tech:'twin-kh-block',text:'Right L-stance – twin knife-hand block',dir:'Left (B)'},
+    2:{stance:'W',tech:'kh-strike-rising',text:'Right walking stance – high knife-hand front strike, left hand rising in front of the forehead',dir:'Left (B)'},
+    3:{stance:'L',tech:'kh-guarding',text:'Turn – right L-stance, middle knife-hand guarding block',dir:'Right (D)'},
+    30:{stance:'',tech:'',text:'',dir:'',hint:'The pattern finishes with a left-hand attack.'},
+  }
+};
+
+const PREVIOUS = [
+  ['Chon-Ji',19],['Dan-Gun',21],['Do-San',24],['Won-Hyo',28],['Yul-Gok',38],['Joong-Gun',32],['Toi-Gye',37],['Hwa-Rang',29]
+];
+
+const GRADING_ITEMS = [
+  'Choong-Moo (new pattern)','Hwa-Rang (current pattern)','Any earlier pattern chosen by the examiner',
+  'Line work: basics and combinations','One-step sparring routines','Free sparring','Self-defence','Destruction (breaking)','Theory questions'
+];
+
+// Theory flashcards: [question, answer]
+const THEORY = [
+  ['What is the new pattern for red belt black tag?','Choong-Moo'],
+  ['How many movements in Choong-Moo?','30'],
+  ['Who is Choong-Moo named after?','Admiral Yi Soon-Sin of the Yi Dynasty'],
+  ['What did Admiral Yi Soon-Sin invent, and when?','The first armoured battleship (Kobukson), in 1592'],
+  ['Why does Choong-Moo end with a left-hand attack?','To symbolise Admiral Yi\'s regrettable death, having no chance to show his unrestrained potentiality, checked by the forced reservation of his loyalty to the king'],
+  ['What is the ready posture for Choong-Moo?','Parallel ready stance'],
+  ['How many movements in Hwa-Rang?','29'],
+  ['What is Hwa-Rang named after?','The Hwa-Rang youth group, which originated in the Silla Dynasty in the early 7th century'],
+  ['What do the 29 movements of Hwa-Rang refer to?','The 29th Infantry Division, where Taekwon-Do developed into maturity'],
+  ['What does red belt signify?','Danger — cautioning the student to exercise control and warning the opponent to stay away'],
+  ['What does black belt signify?','The opposite of white — maturity and proficiency in Taekwon-Do; also the wearer\'s imperviousness to darkness and fear'],
+  ['Who founded Taekwon-Do?','General Choi Hong Hi'],
+  ['When was the name Taekwon-Do adopted?','11 April 1955'],
+  ['Name the five tenets of Taekwon-Do','Courtesy, Integrity, Perseverance, Self-control, Indomitable spirit'],
+  ['Courtesy in Korean','Ye ui'],
+  ['Integrity in Korean','Yom chi'],
+  ['Perseverance in Korean','In nae'],
+  ['Self-control in Korean','Guk gi'],
+  ['Indomitable spirit in Korean','Baekjul boolgool'],
+  ['Twin knife-hand block in Korean','Sang sonkal makgi'],
+  ['Knife-hand guarding block in Korean','Sonkal daebi makgi'],
+  ['Flying side piercing kick in Korean','Twimyo yop cha jirugi'],
+  ['Back piercing kick in Korean','Dwit cha jirugi'],
+  ['Turning kick in Korean','Dollyo chagi'],
+  ['L-stance in Korean','Niunja sogi'],
+  ['Walking stance in Korean','Gunnun sogi'],
+  ['Sitting stance in Korean','Annun sogi'],
+  ['Knife-hand in Korean','Sonkal'],
+  ['Back fist in Korean','Dung joomuk'],
+  ['One-step sparring in Korean','Ilbo matsogi'],
+  ['Free sparring in Korean','Jayu matsogi'],
+  ['Training hall in Korean','Dojang'],
+  ['Instructor in Korean','Sabum'],
+  ['Attention / Bow / Ready / Begin in Korean','Charyot / Kyong ye / Junbi / Sijak'],
+  ['Count 1 to 5 in Korean','Hana, Dul, Set, Net, Dasot'],
+  ['Count 6 to 10 in Korean','Yosot, Ilgop, Yodul, Ahop, Yol'],
+];
+
+/* ============================================================
+   STATE (saved on this phone)
+   ============================================================ */
+const KEY = 'tkd-blacktag-v1';
+const today = () => new Date().toISOString().slice(0,10);
+let S = load();
+function load(){
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+  s.rating ??= {};      // techId -> 0..5
+  s.reps ??= {};        // techId -> total reps logged
+  s.notes ??= {};       // techId -> string
+  s.log ??= {};         // yyyy-mm-dd -> minutes/reps count
+  s.moves ??= null;     // pattern move list
+  s.prev ??= {};        // previous pattern -> 0..5
+  s.checklist ??= {};   // grading item -> bool
+  s.gradingDate ??= '';
+  s.drill ??= {secs:8, rounds:12, rest:20, sets:3, korean:false, filter:'pattern'};
+  s.theoryBox ??= {};   // q index -> streak of correct answers
+  s.voice ??= true;
+  if (!s.moves) {
+    s.moves = Array.from({length:PATTERN.moves}, (_,i) => {
+      const n = i+1, sd = PATTERN.seed[n] || {};
+      return {n, stance:sd.stance||'', tech:sd.tech||'', text:sd.text||'', dir:sd.dir||'', hint:sd.hint||'', checked:false};
+    });
+  }
+  return s;
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function logActivity(n=1){ const d=today(); S.log[d]=(S.log[d]||0)+n; save(); }
+function streak(){
+  let n=0; const d=new Date();
+  if (!S.log[today()]) d.setDate(d.getDate()-1);   // today not done yet doesn't break the streak
+  while (S.log[d.toISOString().slice(0,10)]) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+const T = id => TECHNIQUES.find(t => t.id===id);
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- speech ---------- */
+function say(text){
+  if (!S.voice || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.rate = 1.0; u.lang = 'en-GB';
+  speechSynthesis.speak(u);
+}
+let actx;
+function beep(f=880, ms=120){
+  try{
+    actx ??= new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.frequency.value=f; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(.2, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+ms/1000);
+    o.start(); o.stop(actx.currentTime+ms/1000);
+  }catch(e){}
+}
+
+/* ============================================================
+   VIEWS
+   ============================================================ */
+const app = document.getElementById('app');
+let tab = location.hash.slice(1) || 'today';
+let ui = {cat:'all', open:null, step:0, playing:null, editMove:null, drill:null, quiz:null};
+
+function go(t){ tab=t; location.hash=t; stopAll(); render(); scrollTo(0,0); }
+document.getElementById('nav').onclick = e => { const b=e.target.closest('button'); if(b) go(b.dataset.tab); };
+addEventListener('hashchange', () => { const t=location.hash.slice(1); if (t && t!==tab){ tab=t; stopAll(); render(); } });
+
+function render(){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab===tab));
+  ({today:viewToday, moves:viewMoves, pattern:viewPattern, drill:viewDrill, theory:viewTheory}[tab] || viewToday)();
+}
+
+function starsHTML(id, val, kind='tech'){
+  return `<div class="stars" role="group" aria-label="Confidence">${[1,2,3,4,5].map(i =>
+    `<button class="${i<=val?'on':''}" data-rate="${esc(id)}" data-kind="${kind}" data-v="${i}" aria-label="${i} of 5">★</button>`).join('')}</div>`;
+}
+app.addEventListener('click', e => {
+  const r = e.target.closest('[data-rate]');
+  if (r){ e.stopPropagation();
+    const store = r.dataset.kind==='prev' ? S.prev : S.rating;
+    const v = +r.dataset.v; store[r.dataset.rate] = store[r.dataset.rate]===v ? v-1 : v; save(); render(); }
+});
+
+/* ---------- TODAY ---------- */
+function readiness(){
+  const techs = TECHNIQUES.filter(t => t.pattern || t.isNew);
+  const tAvg = techs.reduce((a,t)=>a+(S.rating[t.id]||0),0)/(techs.length*5);
+  const known = S.moves.filter(m=>m.checked).length/S.moves.length;
+  const prev = PREVIOUS.reduce((a,[p])=>a+(S.prev[p]||0),0)/(PREVIOUS.length*5);
+  const items = GRADING_ITEMS.filter(g=>S.checklist[g]).length/GRADING_ITEMS.length;
+  return Math.round((tAvg*.4 + known*.25 + prev*.15 + items*.2)*100);
+}
+function focusList(){
+  // weakest techniques first, new/pattern ones break ties
+  return [...TECHNIQUES].filter(t=>t.pattern||t.isNew)
+    .sort((a,b)=>(S.rating[a.id]||0)-(S.rating[b.id]||0) || (b.isNew-a.isNew)).slice(0,3);
+}
+function viewToday(){
+  let days = '';
+  if (S.gradingDate){
+    const d = Math.ceil((new Date(S.gradingDate+'T00:00') - new Date(today()+'T00:00'))/864e5);
+    days = d>0 ? `<div class="big">${d}</div><div class="muted">day${d===1?'':'s'} to grading</div>`
+         : d===0 ? `<div class="big">Today!</div><div class="muted">Good luck — breathe, kihap, enjoy it.</div>`
+         : `<div class="muted">Grading date has passed — set your next one.</div>`;
+  }
+  const r = readiness(), fl = focusList(), st = streak();
+  const empty = S.moves.filter(m=>!m.text).length;
+  app.innerHTML = `
+  <div class="card">
+    <div class="spread"><div>${days || '<h3>When is your grading?</h3><p class="muted small">Set the date to get a countdown.</p>'}</div>
+    <div style="width:150px"><label for="gd">Grading date</label><input type="date" id="gd" value="${esc(S.gradingDate)}"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="stat"><span class="muted small">Grading readiness</span><b>${r}%</b><div class="bar"><i style="width:${r}%"></i></div></div>
+    <div class="stat"><span class="muted small">Training streak</span><b>${st} day${st===1?'':'s'}</b><span class="muted small">${S.log[today()]?'✅ trained today':'Not trained yet today'}</span></div>
+  </div>
+  ${empty ? `<div class="card warn"><h3>Add your Choong-Moo moves</h3><p class="small">${empty} of 30 moves are still blank. Copy them in from your club's syllabus so the app drills exactly what your examiner wants.</p><button class="small" onclick="go('pattern')">Open pattern</button></div>`:''}
+  <h2>Today's focus</h2>
+  <p class="muted small">Your three least-confident moves. Rate them in the Moves tab as you improve.</p>
+  ${fl.map(t=>`<div class="card tech" onclick="ui.open='${t.id}';go('moves')">
+     <div class="spread"><h3>${esc(t.name)}</h3>${t.isNew?'<span class="tag new">New</span>':''}</div>
+     <p class="small muted">${esc(t.ko)}</p><p class="small">🎯 ${esc(t.drill)}</p></div>`).join('')}
+  <h2>Grading checklist</h2>
+  <div class="card">${GRADING_ITEMS.map(g=>`<label class="check" style="color:var(--text);font-size:15px;margin:0"><input type="checkbox" data-gi="${esc(g)}" ${S.checklist[g]?'checked':''}><span>${esc(g)}</span></label>`).join('')}
+  <p class="muted small">Tick each item once you could do it confidently in front of an examiner. Your club's list may differ.</p></div>
+  <h2>Last 4 weeks</h2>
+  <div class="card">${calendar()}</div>
+  <div class="card"><details><summary>Settings &amp; backup</summary>
+    <label class="check" style="color:var(--text);margin:0"><input type="checkbox" id="voice" ${S.voice?'checked':''}><span>Speak moves out loud</span></label>
+    <div class="row" style="margin-top:10px"><button class="small" id="exp">Copy backup</button><button class="small" id="imp">Restore backup</button><button class="small ghost" id="reset">Reset everything</button></div>
+    <p class="muted small" id="vstore"></p>
+    <p class="muted small">The backup covers ratings, notes, moves and history. Videos stay on this phone only and aren't included.</p>
+    <button class="small ghost" id="delvids">Delete all videos</button>
+  </details></div>`;
+  gd.onchange = e => { S.gradingDate = e.target.value; save(); render(); };
+  app.querySelectorAll('[data-gi]').forEach(c => c.onchange = () => { S.checklist[c.dataset.gi]=c.checked; save(); render(); });
+  voice.onchange = e => { S.voice=e.target.checked; save(); };
+  exp.onclick = async () => { const t=JSON.stringify(S); try{ await navigator.clipboard.writeText(t); alert('Backup copied. Paste it into a note or email to keep it safe.'); }catch(e){ prompt('Copy this backup:', t); } };
+  imp.onclick = () => { const t=prompt('Paste a backup:'); if(!t) return; try{ S=JSON.parse(t); save(); S=load(); render(); }catch(e){ alert('That backup could not be read.'); } };
+  showStorage();
+  delvids.onclick = async () => { if(confirm('Delete every video saved in this app?')){ await VDB.clear(); showStorage(); } };
+  reset.onclick = () => { if(confirm('Clear all ratings, notes, moves and history on this phone?')){ localStorage.removeItem(KEY); S=load(); render(); } };
+}
+function calendar(){
+  const cells=[]; const d=new Date(); d.setDate(d.getDate()-27);
+  for(let i=0;i<28;i++){ const k=d.toISOString().slice(0,10), v=S.log[k]||0;
+    const a = v ? Math.min(1,.3+v/30) : 0;
+    cells.push(`<div title="${k}: ${v}" style="aspect-ratio:1;border-radius:5px;background:${v?`rgba(215,38,46,${a})`:'#0e0606'};border:1px solid var(--line)"></div>`);
+    d.setDate(d.getDate()+1); }
+  return `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">${cells.join('')}</div><p class="muted small">Each square is a day; darker = more practice logged.</p>`;
+}
+
+/* ---------- MOVES ---------- */
+function viewMoves(){
+  if (ui.open) return viewTechnique(T(ui.open));
+  const list = TECHNIQUES.filter(t => ui.cat==='all' || (ui.cat==='new'&&t.isNew) || (ui.cat==='pattern'&&t.pattern) || t.cat===ui.cat);
+  app.innerHTML = `
+  <h2>Individual moves</h2>
+  <p class="muted small">Tap a move for key points, common mistakes and a drill. Rate yourself honestly — the Drill and Today tabs focus on your weakest.</p>
+  <div class="chips">${Object.entries(CATS).map(([k,v])=>`<button class="chip ${ui.cat===k?'on':''}" data-cat="${k}">${v}</button>`).join('')}</div>
+  ${list.map(t=>`<div class="card tech" data-open="${t.id}">
+    <div class="spread"><h3>${esc(t.name)}</h3><span>${t.isNew?'<span class="tag new">New</span> ':''}${t.pattern?'<span class="tag pat">Pattern</span>':''}</span></div>
+    <div class="spread"><span class="muted small">${esc(t.ko)}${S.reps[t.id]?` · ${S.reps[t.id]} reps logged`:''}</span>${starsHTML(t.id,S.rating[t.id]||0)}</div>
+  </div>`).join('')}
+  <h2>Stances</h2>
+  ${Object.values(STANCES).map(s=>`<div class="card"><details><summary>${esc(s.name)} <span class="muted small">· ${esc(s.ko)}</span></summary><ul class="pts">${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></details></div>`).join('')}`;
+  app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ui.cat=b.dataset.cat;render();});
+  app.querySelectorAll('[data-open]').forEach(c=>c.onclick=e=>{ if(e.target.closest('[data-rate]')) return; ui.open=c.dataset.open;render();scrollTo(0,0);});
+}
+function viewTechnique(t){
+  const s = t.stance && STANCES[t.stance];
+  const inPattern = S.moves.filter(m=>m.tech===t.id).map(m=>m.n);
+  app.innerHTML = `
+  <button class="small ghost" id="back">← All moves</button>
+  <div class="card">
+    <div class="spread"><h2 style="margin:0">${esc(t.name)}</h2><span>${t.isNew?'<span class="tag new">New</span>':''}</span></div>
+    <p class="korean" style="color:var(--gold);margin:4px 0 8px">${esc(t.ko)} <button class="small ghost" id="speak" aria-label="Say it">🔊</button></p>
+    <p>${esc(t.what)}</p>
+    ${inPattern.length?`<p class="small muted">In your Choong-Moo list at move ${inPattern.join(', ')}.</p>`:''}
+    <label>How confident are you?</label>${starsHTML(t.id,S.rating[t.id]||0)}
+  </div>
+  <div class="card"><h3>✅ Key points</h3><ul class="pts">${t.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
+  ${videosHTML()}
+  <div class="card"><h3>⚠️ Common mistakes</h3><ul class="pts">${t.errs.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
+  ${s?`<div class="card"><h3>🦶 Stance: ${esc(s.name)}</h3><ul class="pts">${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`:''}
+  <div class="card"><h3>🎯 Drill</h3><p>${esc(t.drill)}</p>
+    <div class="row"><button class="primary" data-reps="10">+10 reps</button><button data-reps="5">+5</button><button data-reps="1">+1</button>
+    <span class="muted small">${S.reps[t.id]||0} logged</span></div></div>
+  <div class="card"><h3>📝 My notes</h3><p class="muted small">Corrections from your instructor, what to remember on the day…</p>
+    <textarea id="note">${esc(S.notes[t.id]||'')}</textarea></div>`;
+  back.onclick = ()=>{ ui.open=null; render(); };
+  speak.onclick = ()=> { const v=S.voice; S.voice=true; say(t.name+'. '+t.ko); S.voice=v; };
+  app.querySelectorAll('[data-reps]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.reps; S.reps[t.id]=(S.reps[t.id]||0)+n; logActivity(n); render(); });
+  note.oninput = e => { S.notes[t.id]=e.target.value; save(); };
+  mountVideos(t.id, t.name);
+}
+
+/* ---------- VIDEOS ----------
+   Clips are kept in this phone's IndexedDB (never uploaded). Each clip belongs to a key:
+   a technique id, or 'pattern:<name>'. Stored as ArrayBuffer for older iOS Safari. */
+const VDB = (() => {
+  let dbp;
+  const open = () => dbp ??= new Promise((res, rej) => {
+    const r = indexedDB.open('tkd-videos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('clips', {keyPath:'id'}).createIndex('key', 'key');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const st = async mode => (await open()).transaction('clips', mode).objectStore('clips');
+  return {
+    list: async key => req((await st('readonly')).index('key').getAll(key)),
+    put: async clip => req((await st('readwrite')).put(clip)),
+    del: async id => req((await st('readwrite')).delete(id)),
+    count: async () => req((await st('readonly')).count()),
+    clear: async () => req((await st('readwrite')).clear()),
+  };
+})();
+let vidURLs = [];
+const vstate = {};   // per key: {sel, cmp:[a,b]|null, rate, mirror, who}
+function videosHTML(extra=''){
+  return `<div class="card" id="vids"><div class="spread"><h3 style="margin:0">🎥 My videos</h3>${extra?`<div style="width:150px">${extra}</div>`:''}</div><p class="muted small">Loading…</p></div>`;
+}
+async function showStorage(){
+  const el = document.getElementById('vstore'); if (!el) return;
+  try {
+    const n = await VDB.count(); let txt = `${n} video${n===1?'':'s'} saved`;
+    if (navigator.storage?.estimate){ const e = await navigator.storage.estimate(); txt += ` · ${(e.usage/1e6).toFixed(0)} MB used of about ${(e.quota/1e9).toFixed(1)} GB available to this app`; }
+    el.textContent = txt;
+  } catch(e) { el.textContent = 'Video storage isn\'t available in this browser.'; }
+}
+const fmtDate = d => new Date(d).toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short'}) + ' ' + new Date(d).toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit'});
+const fmtLen = s => s ? (s<60 ? Math.round(s)+'s' : Math.floor(s/60)+'m '+Math.round(s%60)+'s') : '';
+function videoDuration(blob){
+  return new Promise(res => { const v=document.createElement('video'); v.preload='metadata';
+    const u=URL.createObjectURL(blob); const done=d=>{ URL.revokeObjectURL(u); res(isFinite(d)?d:0); };
+    v.onloadedmetadata=()=>done(v.duration); v.onerror=()=>done(0); setTimeout(()=>done(0),4000); v.src=u; });
+}
+async function mountVideos(key, title){
+  const box = document.getElementById('vids'); if (!box) return;
+  const head = box.querySelector('.spread').outerHTML;
+  vidURLs.forEach(u => URL.revokeObjectURL(u)); vidURLs = [];
+  let clips;
+  try { clips = (await VDB.list(key)).sort((a,b) => b.date - a.date); }
+  catch(e) { box.innerHTML = head + '<p class="muted small">This browser can\'t store videos. Try Safari or Chrome on your phone.</p>'; return; }
+  if (!box.isConnected) return;   // user moved on while loading
+  const V = vstate[key] ??= {sel:null, cmp:null, rate:1, mirror:false, who:'me'};
+  if (!clips.find(c => c.id===V.sel)) V.sel = clips[0]?.id ?? null;
+  if (V.cmp && !V.cmp.every(id => clips.find(c => c.id===id))) V.cmp = null;
+  const urls = {};
+  const url = c => urls[c.id] ??= (vidURLs.push(URL.createObjectURL(new Blob([c.data], {type:c.type||'video/mp4'}))), vidURLs.at(-1)) + '#t=0.001';
+  const byId = id => clips.find(c => c.id===id);
+  const who = c => c.who==='demo' ? 'Instructor demo' : 'Me';
+  const vtag = (c, flip=true) => `<video class="${flip&&V.mirror?'mirror':''}" src="${url(c)}" controls playsinline loop preload="metadata"></video>`;
+
+  let player = '';
+  if (V.cmp){
+    const [a,b] = V.cmp.map(byId);
+    const opt = sel => clips.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(who(c))} · ${esc(fmtDate(c.date))}</option>`).join('');
+    player = `<div class="vpair">
+      <div><select data-cmp="0">${opt(a.id)}</select>${vtag(a)}</div>
+      <div><select data-cmp="1">${opt(b.id)}</select>${vtag(b,false)}</div></div>
+      <div class="row" style="margin-top:8px"><button class="primary small" data-v="both">▶ Play both from start</button><button class="small" data-v="pause">⏸ Pause both</button><button class="small ghost" data-v="uncmp">Single view</button></div>`;
+  } else if (V.sel){
+    const c = byId(V.sel);
+    player = `<div class="vcap">${esc(who(c))} · ${esc(fmtDate(c.date))}</div>${vtag(c)}`;
+  }
+  const controls = clips.length ? `
+    <div class="chips" style="margin-top:10px">
+      ${[0.25,0.5,1].map(r=>`<button class="chip ${V.rate===r?'on':''}" data-rate-v="${r}">${r}×</button>`).join('')}
+      <button class="chip ${V.mirror?'on':''}" data-v="mirror">⇋ Mirror${V.cmp?' first':''}</button>
+      <button class="chip" data-v="back">◀ frame</button><button class="chip" data-v="fwd">frame ▶</button>
+      ${clips.length>1 && !V.cmp ? `<button class="chip" data-v="cmp">⚖ Compare</button>`:''}
+    </div>` : '';
+  const list = clips.map(c => `<div class="clip ${c.id===V.sel&&!V.cmp?'sel':''}">
+      <span class="cl">${c.who==='demo'?'🧑‍🏫':'🥋'} ${esc(fmtDate(c.date))} <span class="muted small">${esc(fmtLen(c.dur))} · ${(c.size/1e6).toFixed(1)} MB</span></span>
+      <button class="small ghost" data-play="${c.id}" aria-label="Watch">▶</button>
+      <button class="small ghost" data-who="${c.id}" title="Switch between Me and Instructor demo">${c.who==='demo'?'Demo':'Me'}</button>
+      <button class="small ghost" data-del="${c.id}" aria-label="Delete">🗑</button></div>`).join('');
+
+  box.innerHTML = head + `
+    ${clips.length ? '' : `<p class="small">Film yourself doing <b>${esc(title)}</b>, then watch it back in slow motion against the key points. Record again every week or so and use <b>Compare</b> to see how far you've come — or film your instructor's demo and compare yourself to it.</p>
+      <p class="muted small">Tip: prop the phone at waist height, side-on, far enough back to see your feet. Videos stay on this phone.</p>`}
+    ${player}${controls}
+    <label>New video is of…</label>
+    <div class="chips"><button class="chip ${V.who==='me'?'on':''}" data-whonew="me">🥋 Me</button><button class="chip ${V.who==='demo'?'on':''}" data-whonew="demo">🧑‍🏫 Instructor demo</button></div>
+    <div class="vbtns">
+      <label class="rec">🔴 Record<input type="file" accept="video/*" capture="environment" data-file></label>
+      <label>📁 From gallery<input type="file" accept="video/*" data-file></label>
+    </div>
+    <p class="muted small" data-status></p>
+    ${list}`;
+
+  const vids = () => [...box.querySelectorAll('video')];
+  const applyRate = () => vids().forEach(v => { v.defaultPlaybackRate = V.rate; v.playbackRate = V.rate; });
+  vids().forEach(v => v.addEventListener('loadedmetadata', applyRate)); applyRate();
+  const again = () => mountVideos(key, title);
+
+  box.querySelectorAll('[data-file]').forEach(inp => inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    if (f.size > 300e6 && !confirm(`This video is ${(f.size/1e6).toFixed(0)} MB. Long clips fill up the phone quickly — save it anyway?`)) return;
+    const status = box.querySelector('[data-status]'); status.textContent = 'Saving…';
+    try {
+      navigator.storage?.persist?.();   // ask the browser not to clear our videos when space is low
+      const clip = {id: Date.now()+'-'+Math.random().toString(36).slice(2,7), key, who:V.who, date:Date.now(),
+        type:f.type, size:f.size, dur: await videoDuration(f), data: await f.arrayBuffer()};
+      await VDB.put(clip); V.sel = clip.id; V.cmp = null;
+      if (V.who==='me') logActivity(1);
+      again();
+    } catch(e) { status.textContent = 'Couldn\'t save that video — the phone may be out of space.'; }
+  });
+  box.onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.whonew){ V.who = d.whonew; return again(); }
+    if (d.play){ V.sel = d.play; V.cmp = null; return again(); }
+    if (d.rateV){ V.rate = +d.rateV; box.querySelectorAll('[data-rate-v]').forEach(x=>x.classList.toggle('on', x===b)); return applyRate(); }
+    if (d.del){ if (confirm('Delete this video?')){ await VDB.del(d.del); again(); } return; }
+    if (d.who){ const c = byId(d.who); c.who = c.who==='demo' ? 'me' : 'demo'; await VDB.put(c); return again(); }
+    switch (d.v){
+      case 'mirror': V.mirror = !V.mirror; b.classList.toggle('on', V.mirror); (V.cmp ? vids().slice(0,1) : vids()).forEach(v=>v.classList.toggle('mirror', V.mirror)); break;
+      case 'back': case 'fwd': vids().forEach(v => { v.pause(); v.currentTime = Math.max(0, v.currentTime + (d.v==='fwd'?1:-1)/30); }); break;
+      case 'cmp': { // default: instructor demo vs my latest, otherwise my first vs my latest
+        const demo = clips.find(c=>c.who==='demo'), mine = clips.filter(c=>c.who!=='demo');
+        V.cmp = demo && mine.length ? [demo.id, mine[0].id] : [clips.at(-1).id, clips[0].id]; return again(); }
+      case 'uncmp': V.cmp = null; return again();
+      case 'both': vids().forEach(v => { v.currentTime = 0; v.playbackRate = V.rate; v.play().catch(()=>{}); }); break;
+      case 'pause': vids().forEach(v => v.pause()); break;
+    }
+  };
+  box.querySelectorAll('[data-cmp]').forEach(sel => sel.onchange = () => { V.cmp[+sel.dataset.cmp] = sel.value; again(); });
+}
+
+/* ---------- PATTERN ---------- */
+function moveLabel(m){
+  if (m.text) return m.text;
+  const t = T(m.tech), s = STANCES[m.stance];
+  return [s&&s.name, t&&t.name].filter(Boolean).join(' – ');
+}
+function viewPattern(){
+  if (ui.editMove) return viewEditMove();
+  const filled = S.moves.filter(m=>moveLabel(m)), checked = S.moves.filter(m=>m.checked).length;
+  const m = S.moves[ui.step], t = T(m.tech);
+  app.innerHTML = `
+  <h2>${PATTERN.name} <span class="muted small">· ${PATTERN.moves} moves</span></h2>
+  <div class="card warn small">Only the opening moves are pre-filled. Copy the rest from your club's syllabus or ask your instructor, then tick <b>Checked</b> once they've confirmed each move — so you never practise a mistake.</div>
+
+  <div class="card stage">
+    <div class="move-num">MOVE ${m.n} OF ${PATTERN.moves}</div>
+    <div class="call">${esc(moveLabel(m)) || '<span class="muted">Not filled in yet</span>'}</div>
+    ${m.dir?`<div class="muted">Facing: ${esc(m.dir)}</div>`:''}
+    ${m.hint?`<div class="muted small">💡 ${esc(m.hint)}</div>`:''}
+    ${t?`<div class="korean">${esc(t.ko)}</div>`:''}
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button id="prev" aria-label="Previous">◀</button>
+      <button class="primary" id="play">${ui.playing?'⏸ Pause':'▶ Auto-play'}</button>
+      <button id="next" aria-label="Next">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:8px">
+      <button class="small ghost" id="edit">✎ Edit move</button>
+      ${t?`<button class="small ghost" id="how">How to do it</button>`:''}
+      <label class="check" style="border:0;color:var(--text);margin:0;padding:6px"><input type="checkbox" id="chk" ${m.checked?'checked':''}> Checked</label>
+    </div>
+    <label for="tempo" style="margin-top:12px">Auto-play speed: <b id="tv">${S.tempo||4}s</b> per move</label>
+    <input type="range" id="tempo" min="2" max="10" value="${S.tempo||4}">
+  </div>
+
+  <div class="grid2">
+    <div class="stat"><span class="muted small">Moves filled in</span><b>${filled.length}/30</b></div>
+    <div class="stat"><span class="muted small">Checked by instructor</span><b>${checked}/30</b></div>
+  </div>
+
+  <div class="card"><details ${filled.length<10?'open':''}><summary>About ${PATTERN.name}</summary>
+    <p class="small"><b>Ready posture:</b> ${esc(PATTERN.ready)}</p><p class="small">${esc(PATTERN.meaning)}</p>
+    <p class="small"><b>Techniques you'll meet:</b></p>
+    <div class="chips">${TECHNIQUES.filter(t=>t.pattern).map(t=>`<button class="chip" data-tech="${t.id}">${esc(t.name)}</button>`).join('')}</div>
+  </details></div>
+
+  <h2>All moves</h2>
+  ${S.moves.map((mv,i)=>`<div class="card movecard ${mv.checked?'done':''} ${moveLabel(mv)?'':'empty'}" data-go="${i}" style="padding:10px 14px;cursor:pointer">
+    <div class="spread"><span><span class="move-num">${mv.n}</span> &nbsp;${esc(moveLabel(mv)) || '<span class="muted">Tap to fill in</span>'}</span><span>${mv.checked?'✅':''}</span></div></div>`).join('')}
+
+  <h2>Pattern videos</h2>
+  ${videosHTML(`<select id="vidPat" aria-label="Which pattern">${[PATTERN.name,...PREVIOUS.map(p=>p[0])].map(n=>`<option ${n===(ui.vidPat||PATTERN.name)?'selected':''}>${n}</option>`).join('')}</select>`)}
+  <h2>Earlier patterns</h2>
+  <p class="muted small">The examiner can ask for any of these. Rate how well you know each one.</p>
+  ${PREVIOUS.map(([p,n])=>`<div class="card" style="padding:10px 14px"><div class="spread"><span><b>${p}</b> <span class="muted small">${n} moves</span></span>${starsHTML(p,S.prev[p]||0,'prev')}</div></div>`).join('')}
+  <div class="row"><button id="randp">🎲 Pick one for me</button><span id="randout" class="muted"></span></div>`;
+
+  prev.onclick = ()=>{ stopAll(); stepTo(ui.step-1); };
+  next.onclick = ()=>{ stopAll(); stepTo(ui.step+1); };
+  play.onclick = ()=> ui.playing ? (stopAll(), render()) : startPlay();
+  edit.onclick = ()=>{ stopAll(); ui.editMove = ui.step+1; render(); };
+  if (t) how.onclick = ()=>{ ui.open=t.id; go('moves'); };
+  chk.onchange = e => { m.checked=e.target.checked; save(); render(); };
+  tempo.oninput = e => { S.tempo=+e.target.value; tv.textContent=S.tempo+'s'; save(); };
+  app.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{ stopAll(); ui.step=+c.dataset.go; render(); scrollTo({top:0,behavior:'smooth'}); });
+  app.querySelectorAll('[data-tech]').forEach(c=>c.onclick=()=>{ ui.open=c.dataset.tech; go('moves'); });
+  vidPat.onchange = e => { ui.vidPat=e.target.value; mountVideos('pattern:'+ui.vidPat, ui.vidPat); };
+  mountVideos('pattern:'+(ui.vidPat||PATTERN.name), ui.vidPat||PATTERN.name);
+  randp.onclick = ()=>{ // favour patterns you're less sure of
+    const w = PREVIOUS.map(([p])=>6-(S.prev[p]||0)), tot=w.reduce((a,b)=>a+b); let r=Math.random()*tot, i=0;
+    while((r-=w[i])>0 && i<w.length-1) i++; randout.textContent = '→ '+PREVIOUS[i][0]; say(PREVIOUS[i][0]); };
+}
+function stepTo(i){ ui.step = Math.max(0, Math.min(PATTERN.moves-1, i)); render(); const m=S.moves[ui.step]; say(`${m.n}. ${moveLabel(m)||'not filled in'}`); }
+function startPlay(){
+  ui.playing = true; render(); logActivity(1);
+  const m=S.moves[ui.step]; say(`${m.n}. ${moveLabel(m)||'not filled in'}`);
+  ui.timer = setInterval(()=>{
+    if (ui.step >= PATTERN.moves-1){ stopAll(); say('Baro. Well done.'); render(); return; }
+    stepTo(ui.step+1);
+  }, (S.tempo||4)*1000);
+}
+function stopAll(){
+  ui.playing = null; clearInterval(ui.timer); ui.timer=null;
+  if (ui.drill){ clearInterval(ui.drill.iv); ui.drill=null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+function viewEditMove(){
+  const m = S.moves[ui.editMove-1];
+  app.innerHTML = `
+  <button class="small ghost" id="back">← Back to pattern</button>
+  <h2>Move ${m.n}</h2>
+  <div class="card">
+    <label for="st">Stance</label>
+    <select id="st"><option value="">—</option>${Object.entries(STANCES).map(([k,s])=>`<option value="${k}" ${m.stance===k?'selected':''}>${s.name}</option>`).join('')}<option value="other" ${m.stance==='other'?'selected':''}>Other</option></select>
+    <label for="te">Main technique (links to its coaching card)</label>
+    <select id="te"><option value="">—</option>${TECHNIQUES.map(t=>`<option value="${t.id}" ${m.tech===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+    <label for="tx">Description as your syllabus words it</label>
+    <textarea id="tx" placeholder="e.g. Right L-stance – twin knife-hand block">${esc(m.text)}</textarea>
+    <label for="di">Facing / direction</label>
+    <input id="di" value="${esc(m.dir)}" placeholder="e.g. Left (B)">
+    <label class="check" style="color:var(--text);border:0"><input type="checkbox" id="ck" ${m.checked?'checked':''}><span>Checked with my instructor</span></label>
+    <div class="row"><button class="primary" id="sv">Save</button>${m.n<PATTERN.moves?'<button id="svn">Save &amp; next move</button>':''}</div>
+  </div>`;
+  const store = ()=>{ Object.assign(m,{stance:st.value, tech:te.value, text:tx.value.trim(), dir:di.value.trim(), checked:ck.checked}); save(); };
+  back.onclick = ()=>{ ui.editMove=null; render(); };
+  sv.onclick = ()=>{ store(); ui.step=m.n-1; ui.editMove=null; render(); };
+  if (window.svn) svn.onclick = ()=>{ store(); ui.editMove=m.n+1; render(); scrollTo(0,0); };
+}
+
+/* ---------- DRILL ---------- */
+function drillPool(){
+  const f = S.drill.filter;
+  let pool = TECHNIQUES.filter(t => !['sparring','other'].includes(t.cat) && (f==='all' || (f==='new'&&t.isNew) || (f==='pattern'&&t.pattern) || t.cat===f));
+  return pool.length ? pool : TECHNIQUES.filter(t=>t.pattern);
+}
+function pickWeighted(pool, last){
+  const w = pool.map(t => t.id===last ? 0.2 : (6-(S.rating[t.id]||0)));   // weaker moves come up more often
+  let r = Math.random()*w.reduce((a,b)=>a+b), i=0; while((r-=w[i])>0 && i<pool.length-1) i++; return pool[i];
+}
+function viewDrill(){
+  const D = S.drill, d = ui.drill;
+  if (d) return drillRunning();
+  app.innerHTML = `
+  <h2>Technique caller</h2>
+  <p class="muted small">Stand in your training space. The app calls out a move, you perform it at full power before the next call. Moves you've rated lower come up more often.</p>
+  <div class="card">
+    <label>Which moves?</label>
+    <div class="chips">${['pattern','new','kick','block','strike','footwork','all'].map(k=>`<button class="chip ${D.filter===k?'on':''}" data-f="${k}">${CATS[k]}</button>`).join('')}</div>
+    <div class="grid2">
+      <div><label for="secs">Seconds per call</label><input type="number" id="secs" min="3" max="30" value="${D.secs}"></div>
+      <div><label for="rounds">Calls per set</label><input type="number" id="rounds" min="3" max="60" value="${D.rounds}"></div>
+      <div><label for="sets">Sets</label><input type="number" id="sets" min="1" max="10" value="${D.sets}"></div>
+      <div><label for="rest">Rest between sets (s)</label><input type="number" id="rest" min="0" max="180" value="${D.rest}"></div>
+    </div>
+    <label class="check" style="color:var(--text);border:0"><input type="checkbox" id="kor" ${D.korean?'checked':''}><span>Call moves in Korean (great theory practice)</span></label>
+    <p class="muted small">Session: about ${Math.round((D.secs*D.rounds*D.sets + D.rest*(D.sets-1))/60)} min · ${drillPool().length} moves in the mix</p>
+    <button class="primary" id="startBtn" style="width:100%">▶ Start drill</button>
+  </div>
+  <div class="card"><h3>Pattern speed run</h3><p class="small muted">Want to drill the whole pattern? Use <b>Auto-play</b> on the Pattern tab — it speaks each move at your chosen tempo.</p></div>`;
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ D.filter=b.dataset.f; save(); render(); });
+  const num = (el,k,min,max)=> el.onchange=()=>{ D[k]=Math.max(min,Math.min(max,+el.value||min)); save(); render(); };
+  num(secs,'secs',3,30); num(rounds,'rounds',3,60); num(sets,'sets',1,10); num(rest,'rest',0,180);
+  kor.onchange = e=>{ D.korean=e.target.checked; save(); };
+  startBtn.onclick = startDrill;
+}
+function startDrill(){
+  const D=S.drill; const pool=drillPool();
+  ui.drill = {set:1, call:0, phase:'ready', left:3, cur:null, done:[], pool};
+  say('Get ready'); render();
+  ui.drill.iv = setInterval(tickDrill, 1000);
+}
+function tickDrill(){
+  const d=ui.drill, D=S.drill; if(!d) return;
+  d.left--;
+  if (d.left>0){ if(d.left<=3 && d.phase!=='go') beep(660,80); updDrill(); return; }
+  if (d.phase==='rest' || d.phase==='ready' || d.phase==='go'){
+    if (d.phase==='go' && d.call>=D.rounds){
+      if (d.set>=D.sets){ finishDrill(); return; }
+      d.phase='rest'; d.left=D.rest||1; d.set++; d.call=0; say('Rest'); return render();
+    }
+    d.phase='go'; d.call++; d.cur = pickWeighted(d.pool, d.cur&&d.cur.id); d.done.push(d.cur.id); d.left=D.secs;
+    beep(990,120); say(D.korean ? d.cur.ko : d.cur.name); render();
+  }
+}
+function updDrill(){ const el=document.getElementById('dt'); if(el) el.textContent=ui.drill.left; }
+function drillRunning(){
+  const d=ui.drill, D=S.drill;
+  const head = d.phase==='go' ? `Set ${d.set}/${D.sets} · Call ${d.call}/${D.rounds}` : d.phase==='rest' ? `Rest — set ${d.set} next` : 'Get ready';
+  app.innerHTML = `<div class="card stage">
+    <div class="move-num">${head}</div>
+    <div class="call">${d.phase==='go' ? esc(D.korean?d.cur.ko:d.cur.name) : d.phase==='rest' ? 'Breathe 🧘' : 'Ready…'}</div>
+    ${d.phase==='go' ? `<div class="korean">${esc(D.korean?d.cur.name:d.cur.ko)}</div>`:''}
+    <div class="timer" id="dt">${d.left}</div>
+    <button id="stopBtn" style="width:100%">■ Stop</button></div>
+    ${d.phase==='go' ? `<div class="card small"><b>Remember:</b> ${esc(d.cur.pts[0])}</div>`:''}`;
+  stopBtn.onclick = ()=>{ finishDrill(true); };
+}
+function finishDrill(early){
+  const d=ui.drill; clearInterval(d.iv);
+  d.done.forEach(id=>S.reps[id]=(S.reps[id]||0)+1);
+  logActivity(Math.max(1,d.done.length)); ui.drill=null;
+  if(!early){ say('Drill complete. Kihap!'); beep(1200,300); }
+  const counts={}; d.done.forEach(id=>counts[id]=(counts[id]||0)+1);
+  render();
+  app.insertAdjacentHTML('afterbegin', `<div class="card" style="border-color:var(--ok)"><h3>${early?'Drill stopped':'Drill complete 🥋'}</h3>
+    <p class="small">${d.done.length} techniques performed:</p>
+    <ul class="pts small">${Object.entries(counts).map(([id,n])=>`<li>${esc(T(id).name)} × ${n}</li>`).join('')}</ul>
+    <p class="muted small">Re-rate any move that felt shaky in the Moves tab.</p></div>`);
+}
+
+/* ---------- THEORY ---------- */
+function viewTheory(){
+  const q = ui.quiz;
+  const mastered = THEORY.filter((_,i)=>(S.theoryBox[i]||0)>=3).length;
+  if (!q){
+    app.innerHTML = `
+    <h2>Theory</h2>
+    <div class="grid2"><div class="stat"><span class="muted small">Mastered</span><b>${mastered}/${THEORY.length}</b><div class="bar"><i style="width:${mastered/THEORY.length*100}%"></i></div></div>
+    <div class="stat"><span class="muted small">Mastered means</span><b style="font-size:15px">right 3 times in a row</b></div></div>
+    <div class="row" style="margin:12px 0"><button class="primary" id="mc">Quiz (multiple choice)</button><button id="fc">Flashcards</button></div>
+    <h2>Tenets of Taekwon-Do</h2>
+    <div class="card small">Courtesy (<i>Ye ui</i>) · Integrity (<i>Yom chi</i>) · Perseverance (<i>In nae</i>) · Self-control (<i>Guk gi</i>) · Indomitable spirit (<i>Baekjul boolgool</i>)</div>
+    <h2>All questions</h2>
+    ${THEORY.map(([qq,a],i)=>`<div class="card" style="padding:10px 14px"><details><summary>${(S.theoryBox[i]||0)>=3?'✅ ':''}${esc(qq)}</summary><p>${esc(a)}</p></details></div>`).join('')}
+    <p class="muted small">Theory varies between associations — check the questions your club asks at 1st kup.</p>`;
+    mc.onclick = ()=>{ ui.quiz={mode:'mc', i:nextQ(), answered:null, score:0, n:0}; render(); };
+    fc.onclick = ()=>{ ui.quiz={mode:'fc', i:nextQ(), flipped:false, score:0, n:0}; render(); };
+    return;
+  }
+  const [qq,a] = THEORY[q.i];
+  if (q.mode==='fc'){
+    app.innerHTML = `<button class="small ghost" id="end">← Finish</button>
+    <div class="card flash" id="flip" style="cursor:pointer">${esc(q.flipped?a:qq)}<div class="muted small" style="margin-top:10px;font-weight:400">${q.flipped?'Did you get it?':'Tap to reveal'}</div></div>
+    ${q.flipped?`<div class="grid2"><button id="no">✗ Not yet</button><button class="primary" id="yes">✓ Got it</button></div>`:''}
+    <p class="muted small">${q.n} cards this session</p>`;
+    flip.onclick = ()=>{ q.flipped=!q.flipped; render(); };
+    if(q.flipped){ yes.onclick=()=>markQ(true); no.onclick=()=>markQ(false); }
+  } else {
+    q.opts ??= shuffle([a, ...shuffle([...new Set(THEORY.map(x=>x[1]))].filter(x=>x!==a)).slice(0,3)]);
+    app.innerHTML = `<button class="small ghost" id="end">← Finish</button>
+    <div class="card flash">${esc(qq)}</div>
+    ${q.opts.map((o,k)=>`<button class="opt ${q.answered!==null?(o===a?'right':(k===q.answered?'wrong':'')):''}" data-k="${k}">${esc(o)}</button>`).join('')}
+    ${q.answered!==null?'<button class="primary" id="nx" style="width:100%;margin-top:8px">Next →</button>':''}
+    <p class="muted small">Score: ${q.score}/${q.n}</p>`;
+    if(q.answered===null) app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ q.answered=+b.dataset.k; const ok=q.opts[q.answered]===a; q.n++; if(ok) q.score++; bump(q.i,ok); render(); });
+    else nx.onclick=()=>{ Object.assign(q,{i:nextQ(q.i),answered:null,opts:null}); render(); };
+  }
+  end.onclick = ()=>{ ui.quiz=null; render(); };
+}
+function bump(i,ok){ S.theoryBox[i] = ok ? (S.theoryBox[i]||0)+1 : 0; logActivity(1); }
+function markQ(ok){ const q=ui.quiz; bump(q.i,ok); q.n++; if(ok) q.score++; Object.assign(q,{i:nextQ(q.i),flipped:false}); render(); }
+function nextQ(skip){ // unmastered questions first
+  const idx = THEORY.map((_,i)=>i).filter(i=>i!==skip);
+  const weak = idx.filter(i=>(S.theoryBox[i]||0)<3);
+  const pool = weak.length ? weak : idx; return pool[Math.floor(Math.random()*pool.length)];
+}
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+render();
+</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>

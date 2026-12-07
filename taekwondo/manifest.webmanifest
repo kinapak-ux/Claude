@@ -1,0 +1,17 @@
+{
+  "name": "Black Tag Trainer",
+  "short_name": "Black Tag",
+  "description": "Taekwon-Do grading trainer: red belt to red with black tag.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#140808",
+  "theme_color": "#140808",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
