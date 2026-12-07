@@ -202,6 +202,19 @@ Pixel Gaffer '96 is a 90s-style football management game with pixel graphics. Pi
 
 **PIXTEXT Gaffer** is the same game as an old teletext service. Every screen is a numbered page (100 is the index, 110 match day, 200 squad, 301 to 304 the tables, 400 transfers and so on). Type the number on the on-screen remote, or tap any page number you see. The four coloured buttons do what the coloured words at the bottom of the page say, and **red** nearly always carries on to the next game. Matches are text commentary with a half-time team talk and subs. It has the league and the Old Tin Cup only (no midweek cups or Europe), and leaves out the pixel graphics, mini-games, music, deadline day, the stadium, loans, scouting and achievements. Its career is saved separately from Pixel Gaffer's and doesn't send scores to the leaderboard.
 
+## Black Tag Trainer (Taekwon-Do grading)
+
+A phone app for training from **red belt (2nd kup) to red with black tag (1st kup)**, at
+**https://kinapak-ux.github.io/Claude/taekwondo/**. Install it like the games (Share → Add to Home Screen). Everything is saved on the phone.
+
+- **Moves:** a card for every technique at this grade (twin knife-hand block, flying side kick, 360° jump, back piercing kick and more) with key points, common mistakes, the stance, a drill, a rep counter, your own notes and a 1–5 confidence rating.
+- **Pattern:** Choong-Moo, step by step, with spoken auto-play at your chosen speed. Only the opening moves are filled in: type the rest from your club's syllabus and tick **Checked** once your instructor has confirmed each one. Also rates your earlier patterns and picks one at random for revision.
+- **Drill:** calls out techniques (in English or Korean) on a timer, with sets and rest. Moves you've rated lower come up more often.
+- **Theory:** multiple-choice quiz and flashcards (pattern meanings, belt meanings, tenets, Korean terms).
+- **Today:** countdown to your grading date, readiness score, today's three weakest moves, a grading checklist and a practice calendar.
+
+It's written for an ITF-style syllabus. Clubs differ, so check the moves and theory against your own instructor's list.
+
 ## Family leaderboard
 
 Every game except Blow Out the Pumpkin sends its results to one shared leaderboard at
