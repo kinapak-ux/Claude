@@ -82,6 +82,20 @@ nav button.on{color:var(--text);box-shadow:inset 0 3px 0 var(--red)}
 .movecard{border-left:4px solid var(--line)}
 .movecard.done{border-left-color:var(--ok)}
 .movecard.empty{opacity:.75}
+video{width:100%;max-height:60vh;background:#000;border-radius:10px;display:block}
+video.mirror{transform:scaleX(-1)}
+.vpair{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:600px){.vpair{grid-template-columns:1fr 1fr}}
+.vpair video{max-height:40vh}
+.vcap{font-size:12px;font-weight:700;color:var(--gold);margin:6px 0 3px}
+.clip{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.clip.sel .cl{color:var(--gold);font-weight:700}
+.clip .cl{flex:1;font-size:14px}
+.clip button{min-height:36px;padding:4px 10px}
+.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.vbtns label{display:flex;align-items:center;justify-content:center;margin:0;color:var(--text);font-size:16px;font-weight:600;border:1px solid var(--line);border-radius:10px;min-height:44px;background:var(--panel2);cursor:pointer}
+.vbtns label.rec{background:var(--red);border-color:var(--red)}
+.vbtns input{display:none}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .2s}}
 </style>
 </head>
@@ -398,12 +412,17 @@ function viewToday(){
   <div class="card"><details><summary>Settings &amp; backup</summary>
     <label class="check" style="color:var(--text);margin:0"><input type="checkbox" id="voice" ${S.voice?'checked':''}><span>Speak moves out loud</span></label>
     <div class="row" style="margin-top:10px"><button class="small" id="exp">Copy backup</button><button class="small" id="imp">Restore backup</button><button class="small ghost" id="reset">Reset everything</button></div>
+    <p class="muted small" id="vstore"></p>
+    <p class="muted small">The backup covers ratings, notes, moves and history. Videos stay on this phone only and aren't included.</p>
+    <button class="small ghost" id="delvids">Delete all videos</button>
   </details></div>`;
   gd.onchange = e => { S.gradingDate = e.target.value; save(); render(); };
   app.querySelectorAll('[data-gi]').forEach(c => c.onchange = () => { S.checklist[c.dataset.gi]=c.checked; save(); render(); });
   voice.onchange = e => { S.voice=e.target.checked; save(); };
   exp.onclick = async () => { const t=JSON.stringify(S); try{ await navigator.clipboard.writeText(t); alert('Backup copied. Paste it into a note or email to keep it safe.'); }catch(e){ prompt('Copy this backup:', t); } };
   imp.onclick = () => { const t=prompt('Paste a backup:'); if(!t) return; try{ S=JSON.parse(t); save(); S=load(); render(); }catch(e){ alert('That backup could not be read.'); } };
+  showStorage();
+  delvids.onclick = async () => { if(confirm('Delete every video saved in this app?')){ await VDB.clear(); showStorage(); } };
   reset.onclick = () => { if(confirm('Clear all ratings, notes, moves and history on this phone?')){ localStorage.removeItem(KEY); S=load(); render(); } };
 }
 function calendar(){
@@ -445,6 +464,7 @@ function viewTechnique(t){
     <label>How confident are you?</label>${starsHTML(t.id,S.rating[t.id]||0)}
   </div>
   <div class="card"><h3>✅ Key points</h3><ul class="pts">${t.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
+  ${videosHTML()}
   <div class="card"><h3>⚠️ Common mistakes</h3><ul class="pts">${t.errs.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
   ${s?`<div class="card"><h3>🦶 Stance: ${esc(s.name)}</h3><ul class="pts">${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`:''}
   <div class="card"><h3>🎯 Drill</h3><p>${esc(t.drill)}</p>
@@ -456,6 +476,142 @@ function viewTechnique(t){
   speak.onclick = ()=> { const v=S.voice; S.voice=true; say(t.name+'. '+t.ko); S.voice=v; };
   app.querySelectorAll('[data-reps]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.reps; S.reps[t.id]=(S.reps[t.id]||0)+n; logActivity(n); render(); });
   note.oninput = e => { S.notes[t.id]=e.target.value; save(); };
+  mountVideos(t.id, t.name);
+}
+
+/* ---------- VIDEOS ----------
+   Clips are kept in this phone's IndexedDB (never uploaded). Each clip belongs to a key:
+   a technique id, or 'pattern:<name>'. Stored as ArrayBuffer for older iOS Safari. */
+const VDB = (() => {
+  let dbp;
+  const open = () => dbp ??= new Promise((res, rej) => {
+    const r = indexedDB.open('tkd-videos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('clips', {keyPath:'id'}).createIndex('key', 'key');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const st = async mode => (await open()).transaction('clips', mode).objectStore('clips');
+  return {
+    list: async key => req((await st('readonly')).index('key').getAll(key)),
+    put: async clip => req((await st('readwrite')).put(clip)),
+    del: async id => req((await st('readwrite')).delete(id)),
+    count: async () => req((await st('readonly')).count()),
+    clear: async () => req((await st('readwrite')).clear()),
+  };
+})();
+let vidURLs = [];
+const vstate = {};   // per key: {sel, cmp:[a,b]|null, rate, mirror, who}
+function videosHTML(extra=''){
+  return `<div class="card" id="vids"><div class="spread"><h3 style="margin:0">🎥 My videos</h3>${extra?`<div style="width:150px">${extra}</div>`:''}</div><p class="muted small">Loading…</p></div>`;
+}
+async function showStorage(){
+  const el = document.getElementById('vstore'); if (!el) return;
+  try {
+    const n = await VDB.count(); let txt = `${n} video${n===1?'':'s'} saved`;
+    if (navigator.storage?.estimate){ const e = await navigator.storage.estimate(); txt += ` · ${(e.usage/1e6).toFixed(0)} MB used of about ${(e.quota/1e9).toFixed(1)} GB available to this app`; }
+    el.textContent = txt;
+  } catch(e) { el.textContent = 'Video storage isn\'t available in this browser.'; }
+}
+const fmtDate = d => new Date(d).toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short'}) + ' ' + new Date(d).toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit'});
+const fmtLen = s => s ? (s<60 ? Math.round(s)+'s' : Math.floor(s/60)+'m '+Math.round(s%60)+'s') : '';
+function videoDuration(blob){
+  return new Promise(res => { const v=document.createElement('video'); v.preload='metadata';
+    const u=URL.createObjectURL(blob); const done=d=>{ URL.revokeObjectURL(u); res(isFinite(d)?d:0); };
+    v.onloadedmetadata=()=>done(v.duration); v.onerror=()=>done(0); setTimeout(()=>done(0),4000); v.src=u; });
+}
+async function mountVideos(key, title){
+  const box = document.getElementById('vids'); if (!box) return;
+  const head = box.querySelector('.spread').outerHTML;
+  vidURLs.forEach(u => URL.revokeObjectURL(u)); vidURLs = [];
+  let clips;
+  try { clips = (await VDB.list(key)).sort((a,b) => b.date - a.date); }
+  catch(e) { box.innerHTML = head + '<p class="muted small">This browser can\'t store videos. Try Safari or Chrome on your phone.</p>'; return; }
+  if (!box.isConnected) return;   // user moved on while loading
+  const V = vstate[key] ??= {sel:null, cmp:null, rate:1, mirror:false, who:'me'};
+  if (!clips.find(c => c.id===V.sel)) V.sel = clips[0]?.id ?? null;
+  if (V.cmp && !V.cmp.every(id => clips.find(c => c.id===id))) V.cmp = null;
+  const urls = {};
+  const url = c => urls[c.id] ??= (vidURLs.push(URL.createObjectURL(new Blob([c.data], {type:c.type||'video/mp4'}))), vidURLs.at(-1)) + '#t=0.001';
+  const byId = id => clips.find(c => c.id===id);
+  const who = c => c.who==='demo' ? 'Instructor demo' : 'Me';
+  const vtag = (c, flip=true) => `<video class="${flip&&V.mirror?'mirror':''}" src="${url(c)}" controls playsinline loop preload="metadata"></video>`;
+
+  let player = '';
+  if (V.cmp){
+    const [a,b] = V.cmp.map(byId);
+    const opt = sel => clips.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(who(c))} · ${esc(fmtDate(c.date))}</option>`).join('');
+    player = `<div class="vpair">
+      <div><select data-cmp="0">${opt(a.id)}</select>${vtag(a)}</div>
+      <div><select data-cmp="1">${opt(b.id)}</select>${vtag(b,false)}</div></div>
+      <div class="row" style="margin-top:8px"><button class="primary small" data-v="both">▶ Play both from start</button><button class="small" data-v="pause">⏸ Pause both</button><button class="small ghost" data-v="uncmp">Single view</button></div>`;
+  } else if (V.sel){
+    const c = byId(V.sel);
+    player = `<div class="vcap">${esc(who(c))} · ${esc(fmtDate(c.date))}</div>${vtag(c)}`;
+  }
+  const controls = clips.length ? `
+    <div class="chips" style="margin-top:10px">
+      ${[0.25,0.5,1].map(r=>`<button class="chip ${V.rate===r?'on':''}" data-rate-v="${r}">${r}×</button>`).join('')}
+      <button class="chip ${V.mirror?'on':''}" data-v="mirror">⇋ Mirror${V.cmp?' first':''}</button>
+      <button class="chip" data-v="back">◀ frame</button><button class="chip" data-v="fwd">frame ▶</button>
+      ${clips.length>1 && !V.cmp ? `<button class="chip" data-v="cmp">⚖ Compare</button>`:''}
+    </div>` : '';
+  const list = clips.map(c => `<div class="clip ${c.id===V.sel&&!V.cmp?'sel':''}">
+      <span class="cl">${c.who==='demo'?'🧑‍🏫':'🥋'} ${esc(fmtDate(c.date))} <span class="muted small">${esc(fmtLen(c.dur))} · ${(c.size/1e6).toFixed(1)} MB</span></span>
+      <button class="small ghost" data-play="${c.id}" aria-label="Watch">▶</button>
+      <button class="small ghost" data-who="${c.id}" title="Switch between Me and Instructor demo">${c.who==='demo'?'Demo':'Me'}</button>
+      <button class="small ghost" data-del="${c.id}" aria-label="Delete">🗑</button></div>`).join('');
+
+  box.innerHTML = head + `
+    ${clips.length ? '' : `<p class="small">Film yourself doing <b>${esc(title)}</b>, then watch it back in slow motion against the key points. Record again every week or so and use <b>Compare</b> to see how far you've come — or film your instructor's demo and compare yourself to it.</p>
+      <p class="muted small">Tip: prop the phone at waist height, side-on, far enough back to see your feet. Videos stay on this phone.</p>`}
+    ${player}${controls}
+    <label>New video is of…</label>
+    <div class="chips"><button class="chip ${V.who==='me'?'on':''}" data-whonew="me">🥋 Me</button><button class="chip ${V.who==='demo'?'on':''}" data-whonew="demo">🧑‍🏫 Instructor demo</button></div>
+    <div class="vbtns">
+      <label class="rec">🔴 Record<input type="file" accept="video/*" capture="environment" data-file></label>
+      <label>📁 From gallery<input type="file" accept="video/*" data-file></label>
+    </div>
+    <p class="muted small" data-status></p>
+    ${list}`;
+
+  const vids = () => [...box.querySelectorAll('video')];
+  const applyRate = () => vids().forEach(v => { v.defaultPlaybackRate = V.rate; v.playbackRate = V.rate; });
+  vids().forEach(v => v.addEventListener('loadedmetadata', applyRate)); applyRate();
+  const again = () => mountVideos(key, title);
+
+  box.querySelectorAll('[data-file]').forEach(inp => inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    if (f.size > 300e6 && !confirm(`This video is ${(f.size/1e6).toFixed(0)} MB. Long clips fill up the phone quickly — save it anyway?`)) return;
+    const status = box.querySelector('[data-status]'); status.textContent = 'Saving…';
+    try {
+      navigator.storage?.persist?.();   // ask the browser not to clear our videos when space is low
+      const clip = {id: Date.now()+'-'+Math.random().toString(36).slice(2,7), key, who:V.who, date:Date.now(),
+        type:f.type, size:f.size, dur: await videoDuration(f), data: await f.arrayBuffer()};
+      await VDB.put(clip); V.sel = clip.id; V.cmp = null;
+      if (V.who==='me') logActivity(1);
+      again();
+    } catch(e) { status.textContent = 'Couldn\'t save that video — the phone may be out of space.'; }
+  });
+  box.onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.whonew){ V.who = d.whonew; return again(); }
+    if (d.play){ V.sel = d.play; V.cmp = null; return again(); }
+    if (d.rateV){ V.rate = +d.rateV; box.querySelectorAll('[data-rate-v]').forEach(x=>x.classList.toggle('on', x===b)); return applyRate(); }
+    if (d.del){ if (confirm('Delete this video?')){ await VDB.del(d.del); again(); } return; }
+    if (d.who){ const c = byId(d.who); c.who = c.who==='demo' ? 'me' : 'demo'; await VDB.put(c); return again(); }
+    switch (d.v){
+      case 'mirror': V.mirror = !V.mirror; b.classList.toggle('on', V.mirror); (V.cmp ? vids().slice(0,1) : vids()).forEach(v=>v.classList.toggle('mirror', V.mirror)); break;
+      case 'back': case 'fwd': vids().forEach(v => { v.pause(); v.currentTime = Math.max(0, v.currentTime + (d.v==='fwd'?1:-1)/30); }); break;
+      case 'cmp': { // default: instructor demo vs my latest, otherwise my first vs my latest
+        const demo = clips.find(c=>c.who==='demo'), mine = clips.filter(c=>c.who!=='demo');
+        V.cmp = demo && mine.length ? [demo.id, mine[0].id] : [clips.at(-1).id, clips[0].id]; return again(); }
+      case 'uncmp': V.cmp = null; return again();
+      case 'both': vids().forEach(v => { v.currentTime = 0; v.playbackRate = V.rate; v.play().catch(()=>{}); }); break;
+      case 'pause': vids().forEach(v => v.pause()); break;
+    }
+  };
+  box.querySelectorAll('[data-cmp]').forEach(sel => sel.onchange = () => { V.cmp[+sel.dataset.cmp] = sel.value; again(); });
 }
 
 /* ---------- PATTERN ---------- */
@@ -507,6 +663,8 @@ function viewPattern(){
   ${S.moves.map((mv,i)=>`<div class="card movecard ${mv.checked?'done':''} ${moveLabel(mv)?'':'empty'}" data-go="${i}" style="padding:10px 14px;cursor:pointer">
     <div class="spread"><span><span class="move-num">${mv.n}</span> &nbsp;${esc(moveLabel(mv)) || '<span class="muted">Tap to fill in</span>'}</span><span>${mv.checked?'✅':''}</span></div></div>`).join('')}
 
+  <h2>Pattern videos</h2>
+  ${videosHTML(`<select id="vidPat" aria-label="Which pattern">${[PATTERN.name,...PREVIOUS.map(p=>p[0])].map(n=>`<option ${n===(ui.vidPat||PATTERN.name)?'selected':''}>${n}</option>`).join('')}</select>`)}
   <h2>Earlier patterns</h2>
   <p class="muted small">The examiner can ask for any of these. Rate how well you know each one.</p>
   ${PREVIOUS.map(([p,n])=>`<div class="card" style="padding:10px 14px"><div class="spread"><span><b>${p}</b> <span class="muted small">${n} moves</span></span>${starsHTML(p,S.prev[p]||0,'prev')}</div></div>`).join('')}
@@ -521,6 +679,8 @@ function viewPattern(){
   tempo.oninput = e => { S.tempo=+e.target.value; tv.textContent=S.tempo+'s'; save(); };
   app.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{ stopAll(); ui.step=+c.dataset.go; render(); scrollTo({top:0,behavior:'smooth'}); });
   app.querySelectorAll('[data-tech]').forEach(c=>c.onclick=()=>{ ui.open=c.dataset.tech; go('moves'); });
+  vidPat.onchange = e => { ui.vidPat=e.target.value; mountVideos('pattern:'+ui.vidPat, ui.vidPat); };
+  mountVideos('pattern:'+(ui.vidPat||PATTERN.name), ui.vidPat||PATTERN.name);
   randp.onclick = ()=>{ // favour patterns you're less sure of
     const w = PREVIOUS.map(([p])=>6-(S.prev[p]||0)), tot=w.reduce((a,b)=>a+b); let r=Math.random()*tot, i=0;
     while((r-=w[i])>0 && i<w.length-1) i++; randout.textContent = '→ '+PREVIOUS[i][0]; say(PREVIOUS[i][0]); };

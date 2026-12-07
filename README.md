@@ -209,6 +209,7 @@ A phone app for training from **red belt (2nd kup) to red with black tag (1st ku
 
 - **Moves:** a card for every technique at this grade (twin knife-hand block, flying side kick, 360° jump, back piercing kick and more) with key points, common mistakes, the stance, a drill, a rep counter, your own notes and a 1–5 confidence rating.
 - **Pattern:** Choong-Moo, step by step, with spoken auto-play at your chosen speed. Only the opening moves are filled in: type the rest from your club's syllabus and tick **Checked** once your instructor has confirmed each one. Also rates your earlier patterns and picks one at random for revision.
+- **Videos:** on any move card, or on the Pattern tab for any pattern, tap **Record** to film yourself, or pick a clip from your gallery. Watch it back at ¼ or ½ speed, step a frame at a time, or mirror it. Mark a clip as an **Instructor demo** and use **Compare** to play it side by side with your own attempt, or compare your first clip with your latest. Videos are kept only on that phone. They aren't uploaded, and they aren't included in the backup.
 - **Drill:** calls out techniques (in English or Korean) on a timer, with sets and rest. Moves you've rated lower come up more often.
 - **Theory:** multiple-choice quiz and flashcards (pattern meanings, belt meanings, tenets, Korean terms).
 - **Today:** countdown to your grading date, readiness score, today's three weakest moves, a grading checklist and a practice calendar.
